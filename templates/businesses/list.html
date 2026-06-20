@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Businesses — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Your Businesses</h1>
+  <a href="{% url 'business-create' %}" class="btn btn-primary">Add business</a>
+</div>
+
+{% if businesses %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Industry</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for business in businesses %}
+      <tr>
+        <td><strong>{{ business.name }}</strong></td>
+        <td>{{ business.get_industry_display }}</td>
+        <td>{{ business.created_at|date:"Y-m-d" }}</td>
+        <td>
+          <a href="{% url 'business-update' business.pk %}" class="btn">Edit</a>
+          <a href="{% url 'business-delete' business.pk %}" class="btn btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No businesses yet. <a href="{% url 'business-create' %}">Create your first one.</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Bot — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Delete Bot</h1>
+</div>
+
+<p>Are you sure you want to delete <strong>{{ object.name }}</strong> and all its knowledge entries and conversations?</p>
+<p>This action cannot be undone.</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">Yes, delete</button>
+  <a href="{% url 'bot-list' %}" class="btn">Cancel</a>
+</form>
+{% endblock %}

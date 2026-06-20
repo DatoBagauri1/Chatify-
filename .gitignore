@@ -1,0 +1,15 @@
+.venv/
+venv/
+*.pyc
+__pycache__/
+.env
+*.sqlite3
+staticfiles/
+mediafiles/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+.hf_cache/

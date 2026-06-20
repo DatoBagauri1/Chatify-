@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Login — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="auth-form-container">
+  <h1 class="page-title">Log in</h1>
+
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <ul class="form-errors">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.errors %}
+          <ul class="form-errors">
+            {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        {{ field }}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Log in</button>
+  </form>
+
+  <p class="auth-switch">No account yet? <a href="{% url 'register' %}">Register</a></p>
+</div>
+{% endblock %}

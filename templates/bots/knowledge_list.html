@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge — {{ bot.name }} — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Knowledge: {{ bot.name }}</h1>
+  <div>
+    <a href="{% url 'knowledge-create' bot.pk %}" class="btn btn-primary">Add entry</a>
+    <a href="{% url 'knowledge-bulk-add' bot.pk %}" class="btn">Bulk add (FAQ)</a>
+  </div>
+</div>
+
+<p><a href="{% url 'bot-list' %}">&larr; Back to bots</a></p>
+
+{% if entries %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Question</th>
+        <th>Answer (preview)</th>
+        <th>Embedded</th>
+        <th>Updated</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td>{{ entry.question }}</td>
+        <td>{{ entry.answer|truncatewords:15 }}</td>
+        <td>{% if entry.embedding %}&#10003;{% else %}&mdash;{% endif %}</td>
+        <td>{{ entry.updated_at|date:"Y-m-d" }}</td>
+        <td>
+          <a href="{% url 'knowledge-update' bot.pk entry.pk %}" class="btn">Edit</a>
+          <a href="{% url 'knowledge-delete' bot.pk entry.pk %}" class="btn btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No knowledge entries yet. <a href="{% url 'knowledge-create' bot.pk %}">Add the first one.</a></p>
+{% endif %}
+{% endblock %}

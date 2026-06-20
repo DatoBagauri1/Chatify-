@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Add FAQ — {{ bot.name }} — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Bulk Add FAQ Entries</h1>
+  <p class="text-muted">Bot: {{ bot.name }}</p>
+</div>
+
+<p><a href="{% url 'knowledge-list' bot.pk %}">&larr; Back to knowledge</a></p>
+
+<p>Paste your Q&amp;A pairs below. Format each pair as:</p>
+<pre class="code-example">Q: What are your opening hours?
+A: We are open Monday to Friday, 9am to 5pm.
+
+Q: Where are you located?
+A: We are located at 123 Main Street.</pre>
+
+<form method="post" class="content-form">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="entries">FAQ entries</label>
+    <textarea id="entries" name="entries" rows="20" class="code-textarea" placeholder="Q: Your question here&#10;A: Your answer here">{{ raw }}</textarea>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Import entries</button>
+    <a href="{% url 'knowledge-list' bot.pk %}" class="btn">Cancel</a>
+  </div>
+</form>
+{% endblock %}

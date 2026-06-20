@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Bots — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Your Bots</h1>
+  <a href="{% url 'bot-create' %}" class="btn btn-primary">Create bot</a>
+</div>
+
+{% if bots %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Business</th>
+        <th>Status</th>
+        <th>Public URL</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bot in bots %}
+      <tr>
+        <td><strong>{{ bot.name }}</strong></td>
+        <td>{{ bot.business.name }}</td>
+        <td>
+          {% if bot.is_active %}
+            <span class="badge badge--active">Active</span>
+          {% else %}
+            <span class="badge badge--inactive">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if bot.is_active %}
+            <a href="{% url 'bot-page' bot.slug %}" target="_blank">/b/{{ bot.slug }}/</a>
+          {% else %}
+            <span class="text-muted">(not active)</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{% url 'knowledge-list' bot.pk %}" class="btn">Knowledge</a>
+          <a href="{% url 'bot-update' bot.pk %}" class="btn">Edit</a>
+          <form method="post" action="{% url 'bot-activate' bot.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn {% if bot.is_active %}btn-danger{% endif %}">
+              {% if bot.is_active %}Deactivate{% else %}Activate{% endif %}
+            </button>
+          </form>
+          <a href="{% url 'bot-delete' bot.pk %}" class="btn btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No bots yet. <a href="{% url 'bot-create' %}">Create your first bot.</a></p>
+{% endif %}
+{% endblock %}

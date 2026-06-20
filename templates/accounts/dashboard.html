@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — ChatBot Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+</div>
+
+<p>Welcome, <strong>{{ user.email }}</strong>.</p>
+
+<div class="dashboard-cards">
+  <div class="dashboard-card">
+    <h2>Businesses</h2>
+    <p>Manage your registered businesses.</p>
+    <a href="{% url 'business-list' %}" class="btn">View businesses</a>
+    <a href="{% url 'business-create' %}" class="btn btn-primary">Add business</a>
+  </div>
+
+  <div class="dashboard-card">
+    <h2>Bots</h2>
+    <p>Manage your chatbots and their knowledge.</p>
+    <a href="{% url 'bot-list' %}" class="btn">View bots</a>
+  </div>
+</div>
+{% endblock %}

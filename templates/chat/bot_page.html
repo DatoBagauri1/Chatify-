@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ bot.name }}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <div class="chat-page">
+    <header class="chat-header">
+      <h1 class="chat-bot-name">{{ bot.name }}</h1>
+    </header>
+
+    <div class="chat-window" id="chat-window">
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-message chat-message--bot" role="status">
+          {{ bot.greeting }}
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <label for="chat-input" class="sr-only">Your message</label>
+        <input
+          type="text"
+          id="chat-input"
+          class="chat-input"
+          placeholder="Type a message…"
+          autocomplete="off"
+          maxlength="2000"
+        >
+        <button id="chat-send-btn" class="btn btn-primary chat-send-btn" type="button">
+          Send
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ── Session key ────────────────────────────────────────────────────
+      const SESSION_KEY_NAME = 'chatbot_session_{{ bot.slug }}';
+
+      function getOrCreateSessionKey() {
+        let key = localStorage.getItem(SESSION_KEY_NAME);
+        if (!key) {
+          key = typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                const r = (Math.random() * 16) | 0;
+                return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+              });
+          localStorage.setItem(SESSION_KEY_NAME, key);
+        }
+        return key;
+      }
+
+      // ── CSRF token ────────────────────────────────────────────────────
+      function getCookie(name) {
+        const value = '; ' + document.cookie;
+        const parts = value.split('; ' + name + '=');
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        return '';
+      }
+
+      // ── DOM refs ──────────────────────────────────────────────────────
+      const messagesEl = document.getElementById('chat-messages');
+      const inputEl    = document.getElementById('chat-input');
+      const sendBtn    = document.getElementById('chat-send-btn');
+
+      function appendMessage(role, text) {
+        const div = document.createElement('div');
+        div.className = 'chat-message chat-message--' + role;
+        // Text is set via textContent — never innerHTML — to prevent XSS
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+
+      function setLoading(loading) {
+        sendBtn.disabled = loading;
+        inputEl.disabled = loading;
+      }
+
+      async function sendMessage() {
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        appendMessage('user', text);
+        inputEl.value = '';
+        setLoading(true);
+
+        const thinkingEl = appendMessage('bot', '…');
+
+        try {
+          const resp = await fetch('{% url "bot-message" bot.slug %}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify({
+              message: text,
+              session_key: getOrCreateSessionKey(),
+            }),
+          });
+
+          if (resp.status === 429) {
+            thinkingEl.textContent = 'Too many messages — please wait a moment.';
+            return;
+          }
+
+          if (!resp.ok) {
+            thinkingEl.textContent = 'Something went wrong. Please try again.';
+            return;
+          }
+
+          const data = await resp.json();
+          thinkingEl.textContent = data.reply;
+
+        } catch (err) {
+          thinkingEl.textContent = 'Could not connect. Please check your internet connection.';
+        } finally {
+          setLoading(false);
+          inputEl.focus();
+        }
+      }
+
+      sendBtn.addEventListener('click', sendMessage);
+      inputEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      inputEl.focus();
+    })();
+  </script>
+</body>
+</html>
