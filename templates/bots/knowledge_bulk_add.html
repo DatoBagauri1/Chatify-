@@ -1,31 +1,25 @@
 {% extends "base.html" %}
-
-{% block title %}Bulk Add FAQ — {{ bot.name }} — ChatBot Platform{% endblock %}
-
+{% block title %}Bulk add — {{ bot.name }} — Chatify{% endblock %}
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">Bulk Add FAQ Entries</h1>
-  <p class="text-muted">Bot: {{ bot.name }}</p>
-</div>
-
-<p><a href="{% url 'knowledge-list' bot.pk %}">&larr; Back to knowledge</a></p>
-
-<p>Paste your Q&amp;A pairs below. Format each pair as:</p>
-<pre class="code-example">Q: What are your opening hours?
+<div class="app-container" style="max-width:680px;">
+  <p style="margin:0 0 18px;"><a href="{% url 'knowledge-list' bot.pk %}" data-cursor class="lbtn-ghost" style="padding:8px 14px; font-size:13px;">← Back to knowledge</a></p>
+  <div class="lcard cfg-form" style="padding:30px;">
+    <h1 style="margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; color:var(--light-text);">Bulk add FAQ entries</h1>
+    <p style="margin:0 0 16px; color:var(--light-dim); font-size:14px;">Bot: {{ bot.name }}. Paste your Q&amp;A pairs, formatted as:</p>
+    <pre style="margin:0 0 18px; background:var(--light-surface-2); border:1px solid var(--light-border); border-radius:10px; padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.6; color:var(--light-dim); overflow-x:auto;">Q: What are your opening hours?
 A: We are open Monday to Friday, 9am to 5pm.
 
 Q: Where are you located?
 A: We are located at 123 Main Street.</pre>
-
-<form method="post" class="content-form">
-  {% csrf_token %}
-  <div class="form-group">
-    <label for="entries">FAQ entries</label>
-    <textarea id="entries" name="entries" rows="20" class="code-textarea" placeholder="Q: Your question here&#10;A: Your answer here">{{ raw }}</textarea>
+    <form method="post">
+      {% csrf_token %}
+      <label class="light-label" for="entries">FAQ entries</label>
+      <textarea id="entries" name="entries" rows="14" style="font-family:'JetBrains Mono',monospace; font-size:13.5px;" placeholder="Q: Your question here&#10;A: Your answer here">{{ raw }}</textarea>
+      <div style="display:flex; gap:12px; margin-top:16px;">
+        <button type="submit" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">Import entries</button>
+        <a href="{% url 'knowledge-list' bot.pk %}" data-cursor class="lbtn-ghost" style="padding:13px 22px;">Cancel</a>
+      </div>
+    </form>
   </div>
-  <div class="form-actions">
-    <button type="submit" class="btn btn-primary">Import entries</button>
-    <a href="{% url 'knowledge-list' bot.pk %}" class="btn">Cancel</a>
-  </div>
-</form>
+</div>
 {% endblock %}

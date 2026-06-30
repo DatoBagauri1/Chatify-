@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chatify — AI chatbots for small business</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lenis@1/dist/lenis.min.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{background:#0D0B0A;color:#F5F1EC;font-family:'Hanken Grotesk',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+    ::selection{background:#FF5630;color:#0D0B0A}
+    a{color:inherit}
+    @keyframes chatify-zoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+    @keyframes chatify-glow{0%{transform:translate(0,0) scale(1.05);opacity:.82}50%{transform:translate(-3%,2%) scale(1.2);opacity:1}100%{transform:translate(3%,-2%) scale(1.08);opacity:.88}}
+    @keyframes chatify-bounce{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(9px);opacity:1}}
+    @keyframes chatify-ember{0%{transform:translateY(0) scale(1);opacity:0}12%{opacity:.85}88%{opacity:.55}100%{transform:translateY(-112vh) scale(.35);opacity:0}}
+    @media (prefers-reduced-motion: reduce){[data-anim]{animation:none!important}}
+    html.lenis,html.lenis body{height:auto}
+    .lenis.lenis-smooth{scroll-behavior:auto!important}
+    .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+    .lenis.lenis-stopped{overflow:hidden}
+    @media (max-width:980px){[data-grid]{grid-template-columns:repeat(2,1fr)!important}}
+    @media (max-width:780px){[data-nav-links]{display:none!important}[data-grid]{grid-template-columns:1fr!important}}
+    /* hover/active states (design style-hover/style-active -> real CSS) */
+    .lk{transition:color .25s ease}.lk:hover{color:#F5F1EC}
+    .lk-coral{transition:color .25s ease}.lk-coral:hover{color:#FF5630}
+    .btn-coral{transition:transform .2s ease, box-shadow .2s ease}
+    .btn-coral:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(255,86,48,.42)}
+    .btn-coral:active{transform:translateY(0) scale(.97)}
+    .btn-coral-sm:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,86,48,.4)}
+    .btn-coral-sm:active{transform:translateY(0) scale(.97)}
+    .btn-ghost{transition:transform .2s ease, border-color .25s ease, background .25s ease}
+    .btn-ghost:hover{border-color:#F5F1EC;background:rgba(245,241,236,.05)}
+    .btn-ghost:active{transform:scale(.97)}
+    .ind-card{transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease}
+    .ind-card:hover{transform:translateY(-3px);border-color:#FF5630;background:#26201A;box-shadow:0 18px 44px rgba(255,86,48,.12)}
+  </style>
+</head>
+<body>
+
+<div data-chatify-root style="position:relative; width:100%; background:#0D0B0A;">
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div data-loader style="position:fixed; inset:0; z-index:9999; background:#0D0B0A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:46px; transition:opacity .6s ease; will-change:opacity;">
+    <div data-loader-logo style="display:flex; align-items:center; opacity:0; transition:opacity .5s ease;">
+      <span style="display:block; width:34px; height:34px; border-radius:50%; background:#FF5630;"></span>
+      <span style="display:block; width:34px; height:34px; border-radius:50%; background:#2DD4BF; margin-left:-15px; mix-blend-mode:screen;"></span>
+    </div>
+    <div style="text-align:center;">
+      <div data-loader-count style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(72px,16vw,140px); line-height:1; color:#F5F1EC; letter-spacing:-.03em;">0%</div>
+      <div style="margin-top:20px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:8px; text-transform:uppercase; color:#A89C90;">Chatify</div>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:0; height:2px; background:rgba(245,241,236,.08);">
+      <div data-loader-bar style="height:100%; width:100%; background:linear-gradient(90deg,#FF5630,#2DD4BF); transform:scaleX(0); transform-origin:left center;"></div>
+    </div>
+  </div>
+
+  <!-- ============ NAVBAR ============ -->
+  <nav data-nav style="position:fixed; top:0; left:0; right:0; z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:22px 5vw; border-bottom:1px solid transparent; transition:background .5s ease, backdrop-filter .5s ease, padding .4s ease, border-color .5s ease;">
+    <a href="{% url 'landing' %}" data-cursor style="display:flex; align-items:center; gap:11px; text-decoration:none;">
+      <span style="display:flex; align-items:center;">
+        <span style="display:block; width:20px; height:20px; border-radius:50%; background:#FF5630;"></span>
+        <span style="display:block; width:20px; height:20px; border-radius:50%; background:#2DD4BF; margin-left:-9px; mix-blend-mode:screen;"></span>
+      </span>
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.02em; color:#F5F1EC;">Chatify</span>
+    </a>
+    <div style="display:flex; align-items:center; gap:38px;">
+      <div data-nav-links style="display:flex; align-items:center; gap:30px;">
+        <a href="{% url 'product' %}" data-cursor class="lk" style="text-decoration:none; font-size:15px; color:#A89C90;">Product</a>
+        <a href="{% url 'pricing' %}" data-cursor class="lk" style="text-decoration:none; font-size:15px; color:#A89C90;">Pricing</a>
+        <a href="{% url 'docs' %}" data-cursor class="lk" style="text-decoration:none; font-size:15px; color:#A89C90;">Docs</a>
+      </div>
+      <div style="display:flex; align-items:center; gap:18px;">
+        <a href="{% url 'login' %}" data-cursor class="lk-coral" style="text-decoration:none; font-size:15px; color:#F5F1EC;">Log in</a>
+        <a href="{% url 'register' %}" data-cursor data-ripple class="btn-coral-sm" style="position:relative; overflow:hidden; display:inline-flex; align-items:center; padding:11px 20px; background:#FF5630; color:#0D0B0A; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; border-radius:6px; text-decoration:none; transition:transform .2s ease, box-shadow .2s ease;">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <header data-section="hero" style="position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:140px 6vw 90px; overflow:hidden;">
+    <div data-anim style="position:absolute; inset:0; z-index:0; background:#0D0B0A url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=2400&q=70') center 30%/cover no-repeat; animation:chatify-zoom 24s ease-in-out infinite alternate; will-change:transform;"></div>
+    <div style="position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(13,11,10,.5) 0%, rgba(13,11,10,.55) 45%, rgba(13,11,10,.94) 100%);"></div>
+    <div style="position:absolute; inset:0; z-index:1; background:radial-gradient(ellipse 62% 50% at 50% 42%, rgba(255,86,48,.12), transparent 70%);"></div>
+
+    <div style="position:relative; z-index:2; max-width:1120px;">
+      <div data-hero-reveal style="opacity:0; transform:translateY(18px); transition:opacity .8s ease, transform .8s ease; transition-delay:0s; font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:6px; text-transform:uppercase; color:#FF5630; margin-bottom:30px;">AI chatbots for small business</div>
+      <h1 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(40px,7.2vw,94px); line-height:1.03; letter-spacing:-.03em; color:#F5F1EC; text-wrap:balance;">
+        <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.2s;">Build</span> <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.29s;">your</span> <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.38s;">own</span> <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.47s;">AI</span> <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.56s;">chatbot</span> <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.65s;">in</span> <span data-hero-word style="display:inline-block; opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay:.74s; color:#FF5630;">minutes</span>
+      </h1>
+      <p data-hero-reveal style="opacity:0; transform:translateY(18px); transition:opacity .8s ease, transform .8s ease; transition-delay:.95s; max-width:600px; margin:30px auto 0; font-size:18px; line-height:1.6; color:#A89C90;">No code. Connect your business info, train it on your FAQs, and embed it anywhere your customers are.</p>
+      <div data-hero-reveal style="opacity:0; transform:translateY(18px); transition:opacity .8s ease, transform .8s ease; transition-delay:1.1s; margin-top:38px; display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+        <a href="{% url 'register' %}" data-cursor data-ripple class="btn-coral" style="position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:8px; padding:16px 30px; background:#FF5630; color:#0D0B0A; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; border-radius:6px; text-decoration:none;">Get started free</a>
+      </div>
+    </div>
+
+    <div style="position:absolute; left:50%; bottom:36px; transform:translateX(-50%); z-index:2; display:flex; flex-direction:column; align-items:center; gap:10px;">
+      <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#A89C90;">Scroll</span>
+      <span data-anim style="display:block; font-size:20px; line-height:1; color:#F5F1EC; animation:chatify-bounce 1.9s ease-in-out infinite;">&darr;</span>
+    </div>
+    <div style="position:absolute; left:5vw; bottom:36px; z-index:2; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; color:#A89C90;">Tbilisi &mdash; Est. 2026</div>
+  </header>
+
+  <!-- ============ PINNED STAT REVEAL ============ -->
+  <section data-pin data-section="stats" style="position:relative; height:240vh;">
+    <div data-pin-inner style="position:sticky; top:0; height:100vh; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+      <div data-anim style="position:absolute; inset:-25%; background:radial-gradient(circle at 32% 38%, rgba(255,86,48,.55), transparent 42%), radial-gradient(circle at 70% 62%, rgba(45,212,191,.26), transparent 48%); animation:chatify-glow 16s ease-in-out infinite; will-change:transform,opacity;"></div>
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(13,11,10,.55), rgba(13,11,10,.8));"></div>
+      <div data-particles style="position:absolute; inset:0; overflow:hidden; pointer-events:none;"></div>
+      <div style="position:absolute; top:42px; left:50%; transform:translateX(-50%); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:5px; text-transform:uppercase; color:#A89C90;">Why Chatify</div>
+      <div data-stat-stack style="position:relative; z-index:1; width:100%; max-width:1000px; height:360px;">
+        <div data-stat style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; transform:scale(.82);">
+          <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(60px,14vw,176px); line-height:.95; letter-spacing:-.03em; color:#FF5630;">&lt; 5 min</div>
+          <div style="margin-top:24px; font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:4px; text-transform:uppercase; color:#A89C90;">To launch your bot</div>
+        </div>
+        <div data-stat style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; transform:scale(.82);">
+          <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(72px,16vw,200px); line-height:.95; letter-spacing:-.03em; color:#FF5630;">$0</div>
+          <div style="margin-top:24px; font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:4px; text-transform:uppercase; color:#A89C90;">Cost per visitor message</div>
+        </div>
+        <div data-stat style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; transform:scale(.82);">
+          <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(72px,16vw,200px); line-height:.95; letter-spacing:-.03em; color:#FF5630;">24/7</div>
+          <div style="margin-top:24px; font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:4px; text-transform:uppercase; color:#A89C90;">Always answering</div>
+        </div>
+      </div>
+      <div data-stat-progress-wrap style="position:absolute; bottom:50px; left:50%; transform:translateX(-50%); width:min(280px,60vw); height:2px; background:rgba(245,241,236,.12); border-radius:2px; overflow:hidden;">
+        <div data-stat-progress style="height:100%; width:0%; background:linear-gradient(90deg,#FF5630,#2DD4BF);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FULL-BLEED STATEMENT ============ -->
+  <section data-section="statement" style="position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:120px 8vw; overflow:hidden; background:#0D0B0A;">
+    <div style="position:absolute; inset:0; background:radial-gradient(ellipse 52% 52% at 50% 50%, rgba(255,86,48,.16), transparent 66%);"></div>
+    <div data-reveal style="position:relative; z-index:1; opacity:1;">
+      <h2 style="margin:0; max-width:1180px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:clamp(34px,5.4vw,78px); line-height:1.1; letter-spacing:-.02em; color:#F5F1EC; text-wrap:balance;">
+        <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:0s;">Your</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.07s;">AI</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.14s;">front</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.21s;">desk</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.28s;">for</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.35s;">every</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.42s;">kind</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.49s;">of</span> <span data-word style="display:inline-block; opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; transition-delay:.56s; color:#FF5630;">business.</span>
+      </h2>
+      <svg data-line width="200" height="3" viewBox="0 0 200 3" style="display:block; margin:48px auto 0; overflow:visible;"><line x1="0" y1="1.5" x2="200" y2="1.5" stroke="#FF5630" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="200" stroke-dashoffset="200" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1);"></line></svg>
+    </div>
+  </section>
+
+  <!-- ============ SOLUTIONS / INDUSTRIES ============ -->
+  <section data-section="industries" style="position:relative; padding:140px 6vw 150px; background:#0D0B0A;">
+    <div style="max-width:1200px; margin:0 auto;">
+      <div data-reveal style="opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; max-width:680px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:5px; text-transform:uppercase; color:#FF5630; margin-bottom:20px;">Built for your industry</div>
+        <h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:clamp(30px,4.4vw,56px); line-height:1.08; letter-spacing:-.02em; color:#F5F1EC;">One platform. Every kind of front desk.</h2>
+      </div>
+      <div data-grid style="margin-top:60px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px;">
+        {% for n, title, body, delay in industries %}
+        <div data-reveal style="opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; transition-delay:{{ delay }};">
+          <a href="{% url 'product' %}" data-cursor class="ind-card" style="display:flex; flex-direction:column; gap:14px; height:100%; padding:34px 30px; background:#211C16; border:1px solid rgba(245,241,236,.1); border-radius:14px; text-decoration:none;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#FF5630;">{{ n }}</span>
+            <h3 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:23px; color:#F5F1EC;">{{ title }}</h3>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:#A89C90;">{{ body }}</p>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLOSING CTA ============ -->
+  <section data-section="cta" style="position:relative; padding:160px 6vw; text-align:center; overflow:hidden; background:#0D0B0A;">
+    <div style="position:absolute; inset:0; background:radial-gradient(ellipse 60% 62% at 50% 58%, rgba(255,86,48,.18), transparent 66%);"></div>
+    <div data-reveal style="position:relative; z-index:1; opacity:0; transform:translateY(28px); transition:opacity .9s ease, transform .9s ease;">
+      <h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(44px,8.2vw,112px); line-height:1; letter-spacing:-.04em; color:#F5F1EC;">Build your bot today</h2>
+      <p style="max-width:520px; margin:26px auto 0; font-size:18px; line-height:1.6; color:#A89C90;">Free to start. A working chatbot, live on your site, in under five minutes.</p>
+      <div style="margin-top:40px; display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+        <a href="{% url 'register' %}" data-cursor data-ripple class="btn-coral" style="position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:9px; padding:16px 30px; background:#FF5630; color:#0D0B0A; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; border-radius:6px; text-decoration:none;">Get Started &mdash; it's free &rarr;</a>
+        <a href="{% url 'pricing' %}" data-cursor data-ripple class="btn-ghost" style="position:relative; overflow:hidden; display:inline-flex; align-items:center; padding:16px 30px; background:transparent; color:#F5F1EC; border:1px solid rgba(245,241,236,.25); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; border-radius:6px; text-decoration:none;">See pricing</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer style="border-top:1px solid rgba(245,241,236,.08); padding:46px 6vw; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; background:#0D0B0A;">
+    <a href="{% url 'landing' %}" data-cursor style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+      <span style="display:flex; align-items:center;">
+        <span style="display:block; width:18px; height:18px; border-radius:50%; background:#FF5630;"></span>
+        <span style="display:block; width:18px; height:18px; border-radius:50%; background:#2DD4BF; margin-left:-8px; mix-blend-mode:screen;"></span>
+      </span>
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px; color:#F5F1EC;">Chatify</span>
+    </a>
+    <div style="display:flex; align-items:center; gap:26px; flex-wrap:wrap;">
+      <a href="{% url 'product' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:#A89C90;">Product</a>
+      <a href="{% url 'pricing' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:#A89C90;">Pricing</a>
+      <a href="{% url 'docs' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:#A89C90;">Docs</a>
+      <a href="{% url 'login' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:#A89C90;">Log in</a>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; color:#A89C90;">Tbilisi &mdash; Est. 2026</div>
+  </footer>
+
+</div>
+
+<script src="{% static 'js/chatify-landing.js' %}"></script>
+</body>
+</html>

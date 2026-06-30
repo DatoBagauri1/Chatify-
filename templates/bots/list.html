@@ -1,59 +1,61 @@
 {% extends "base.html" %}
 
-{% block title %}Bots — ChatBot Platform{% endblock %}
+{% block title %}Bots — Chatify{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">Your Bots</h1>
-  <a href="{% url 'bot-create' %}" class="btn btn-primary">Create bot</a>
-</div>
+<div class="app-container" style="max-width:1000px;">
 
-{% if bots %}
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Business</th>
-        <th>Status</th>
-        <th>Public URL</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for bot in bots %}
-      <tr>
-        <td><strong>{{ bot.name }}</strong></td>
-        <td>{{ bot.business.name }}</td>
-        <td>
+  {% if messages %}
+    <div role="status">{% for message in messages %}<div class="flash flash--{{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <div data-anim style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:30px; animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--coral); margin-bottom:10px;">Your bots</div>
+      <h1 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:-.02em; color:var(--light-text);">Chatbots</h1>
+    </div>
+    <a href="{% url 'bot-create' %}" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">+ Create bot</a>
+  </div>
+
+  {% if bots %}
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    {% for bot in bots %}
+    <div data-anim class="lcard" style="display:flex; align-items:center; gap:18px; padding:20px 22px; animation:riseIn .5s cubic-bezier(.2,.7,.2,1) both;">
+      <span style="flex:none; width:48px; height:48px; border-radius:13px; background:linear-gradient(150deg,#FF6B47,#FF5630); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px;">{{ bot.name|first|upper }}</span>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:17px; color:var(--light-text);">{{ bot.name }}</span>
           {% if bot.is_active %}
-            <span class="badge badge--active">Active</span>
+            <span class="badge-on"><span style="width:6px; height:6px; border-radius:50%; background:#0E9C82;"></span>Live</span>
           {% else %}
-            <span class="badge badge--inactive">Inactive</span>
+            <span class="badge-off"><span style="width:6px; height:6px; border-radius:50%; background:#857567;"></span>Off</span>
           {% endif %}
-        </td>
-        <td>
-          {% if bot.is_active %}
-            <a href="{% url 'bot-page' bot.slug %}" target="_blank">/b/{{ bot.slug }}/</a>
-          {% else %}
-            <span class="text-muted">(not active)</span>
-          {% endif %}
-        </td>
-        <td class="actions-cell">
-          <a href="{% url 'knowledge-list' bot.pk %}" class="btn">Knowledge</a>
-          <a href="{% url 'bot-update' bot.pk %}" class="btn">Edit</a>
-          <form method="post" action="{% url 'bot-activate' bot.pk %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn {% if bot.is_active %}btn-danger{% endif %}">
-              {% if bot.is_active %}Deactivate{% else %}Activate{% endif %}
-            </button>
-          </form>
-          <a href="{% url 'bot-delete' bot.pk %}" class="btn btn-danger">Delete</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% else %}
-  <p>No bots yet. <a href="{% url 'bot-create' %}">Create your first bot.</a></p>
-{% endif %}
+        </div>
+        <div style="margin-top:4px; font-size:14px; color:var(--light-dim);">{{ bot.business.name }} · <span style="font-family:'JetBrains Mono',monospace; font-size:12px;">/b/{{ bot.slug }}</span></div>
+      </div>
+      <form method="post" action="{% url 'bot-activate' bot.pk %}" style="margin:0; flex:none;">{% csrf_token %}
+        {% if bot.is_active %}
+          <button type="submit" data-cursor data-ripple class="lbtn-ghost" style="position:relative; overflow:hidden;">Deactivate</button>
+        {% else %}
+          <button type="submit" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden; padding:10px 18px; font-size:14px;">Activate</button>
+        {% endif %}
+      </form>
+      <a href="{% url 'knowledge-list' bot.pk %}" data-cursor class="lbtn-ghost edit-btn">Knowledge</a>
+      <a href="{% url 'bot-update' bot.pk %}" data-cursor class="lbtn-ghost edit-btn">Edit</a>
+      {% if bot.is_active %}<a href="{% url 'bot-page' bot.slug %}" target="_blank" rel="noopener" data-cursor class="lbtn-ghost edit-btn">Preview ↗</a>{% endif %}
+      <a href="{% url 'bot-delete' bot.pk %}" data-cursor class="lbtn-ghost" style="color:var(--coral); border-color:rgba(255,86,48,.3);">Delete</a>
+    </div>
+    {% endfor %}
+  </div>
+  <p data-anim style="margin:22px 2px 0; font-size:13px; color:var(--light-dim); animation:riseIn .55s ease both .2s;">Tip: activate a bot to make its public chat page go live at <span style="font-family:'JetBrains Mono',monospace;">/b/&lt;slug&gt;</span>.</p>
+  {% else %}
+    <div class="lcard" style="padding:50px 24px; text-align:center;">
+      <div style="font-size:40px; margin-bottom:10px;">🤖</div>
+      <h3 style="margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:20px; color:var(--light-text);">No bots yet</h3>
+      <p style="margin:0 0 18px; color:var(--light-dim);">Create a chatbot for one of your businesses.</p>
+      <a href="{% url 'bot-create' %}" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">Create your first bot</a>
+    </div>
+  {% endif %}
+
+</div>
 {% endblock %}

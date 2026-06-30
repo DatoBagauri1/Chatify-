@@ -1,0 +1,23 @@
+{% load static %}
+{% with n=request.resolver_match.url_name %}
+<nav style="position:sticky; top:0; z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:18px 5vw; background:rgba(20,17,13,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--dark-border);">
+  <a href="{% url 'landing' %}" data-cursor style="display:flex; align-items:center; gap:11px; text-decoration:none;">
+    <span style="display:flex; align-items:center;">
+      <span style="display:block; width:20px; height:20px; border-radius:50%; background:var(--coral);"></span>
+      <span style="display:block; width:20px; height:20px; border-radius:50%; background:var(--teal); margin-left:-9px; mix-blend-mode:screen;"></span>
+    </span>
+    <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; letter-spacing:-.02em; color:var(--dark-text);">Chatify</span>
+  </a>
+  <div style="display:flex; align-items:center; gap:38px;">
+    <div data-nav-links style="display:flex; align-items:center; gap:30px;">
+      <a href="{% url 'product' %}" data-cursor class="lk" style="text-decoration:none; font-size:15px; color:{% if n == 'product' %}var(--dark-text){% else %}var(--dark-dim){% endif %};">Product</a>
+      <a href="{% url 'pricing' %}" data-cursor class="lk" style="text-decoration:none; font-size:15px; color:{% if n == 'pricing' %}var(--dark-text){% else %}var(--dark-dim){% endif %};">Pricing</a>
+      <a href="{% url 'docs' %}" data-cursor class="lk" style="text-decoration:none; font-size:15px; color:{% if n == 'docs' %}var(--dark-text){% else %}var(--dark-dim){% endif %};">Docs</a>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px;">
+      <a href="{% url 'login' %}" data-cursor class="lk-coral" style="text-decoration:none; font-size:15px; color:var(--dark-text);">Log in</a>
+      <a href="{% url 'register' %}" data-cursor data-ripple class="btn-coral-sm" style="position:relative; overflow:hidden; display:inline-flex; align-items:center; padding:11px 20px; background:var(--coral); color:#0D0B0A; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; border-radius:6px; text-decoration:none;">Get Started</a>
+    </div>
+  </div>
+</nav>
+{% endwith %}

@@ -4,11 +4,12 @@ from django.urls import reverse
 
 @pytest.mark.django_db
 class TestRegistration:
-    def test_register_new_user(self, client):
+    def test_register_new_user(self, client, promo_code):
         resp = client.post(reverse("register"), {
             "email": "new@test.com",
             "password1": "StrongPass123!",
             "password2": "StrongPass123!",
+            "promo_code": "welcome10",
         })
         assert resp.status_code == 302
         assert resp["Location"] == reverse("login")

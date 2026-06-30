@@ -1,0 +1,47 @@
+# Render Blueprint — Chatify
+# Deploy: connect this repo as a Render Blueprint; Render reads this file.
+# Every `sync: false` var below must have its real value set in the Render
+# dashboard (Environment tab) — secrets are NEVER written into this file.
+services:
+  - type: web
+    name: chatify
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate"
+    startCommand: "gunicorn config.wsgi:application --timeout 120"
+    envVars:
+      # Use production settings (DEBUG off, SSL/HSTS, proxy SSL header).
+      - key: DJANGO_SETTINGS_MODULE
+        value: "config.settings.prod"
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      # Fresh production value — set in dashboard, never reuse the dev key.
+      - key: SECRET_KEY
+        sync: false
+      - key: DEBUG
+        value: "False"
+      # Internal connection string from the managed Postgres below.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chatify-db
+          property: connectionString
+      # Real *.onrender.com host(s); set after the first deploy assigns the URL.
+      - key: ALLOWED_HOSTS
+        sync: false
+      # e.g. https://chatify.onrender.com (scheme required by Django CSRF).
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      # Canonical public origin used by the embed snippet, e.g.
+      # https://chatify.onrender.com
+      - key: SITE_URL
+        sync: false
+      # tfidf = near-instant reload on cold start (free-tier friendly).
+      - key: BOT_ENGINE
+        value: "tfidf"
+      # Owner-only onboarding FAQ generation. Dashboard-only secret.
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: chatify-db
+    plan: free

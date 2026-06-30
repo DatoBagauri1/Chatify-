@@ -1,0 +1,141 @@
+/* Chatify design system — transcribed from the imported "Chatify App" design.
+   Coral/teal identity, dark marketing + light app, JetBrains/Space/Hanken Grotesk. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --coral:#FF5630; --coral-soft:#FF6B47; --teal:#2DD4BF;
+  --dark-bg:#0D0B0A; --dark-surface:#17140F; --dark-surface-2:#211C16;
+  --dark-text:#F5F1EC; --dark-dim:#A89C90; --dark-border:rgba(245,241,236,.1);
+  --light-bg:#FAF6F2; --light-surface:#FFFFFF; --light-surface-2:#FFFBF8;
+  --light-border:#ECE3D9; --light-text:#2A211A; --light-dim:#857567;
+  --r-btn:8px; --r-card:16px;
+}
+body{background:var(--dark-bg); color:var(--dark-text); font-family:'Hanken Grotesk',system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;}
+::selection{background:var(--coral); color:#0D0B0A}
+a{color:inherit}
+
+/* keyframes */
+@keyframes chatify-zoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes chatify-glow{0%{transform:translate(0,0) scale(1.05);opacity:.82}50%{transform:translate(-3%,2%) scale(1.2);opacity:1}100%{transform:translate(3%,-2%) scale(1.08);opacity:.88}}
+@keyframes chatify-bounce{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(9px);opacity:1}}
+@keyframes chatify-ember{0%{transform:translateY(0) scale(1);opacity:0}12%{opacity:.85}88%{opacity:.55}100%{transform:translateY(-112vh) scale(.35);opacity:0}}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px) scale(.97)} to{opacity:1;transform:none}}
+@keyframes chipIn{from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none}}
+@keyframes typingDot{0%,80%,100%{opacity:.3; transform:translateY(0)} 40%{opacity:1; transform:translateY(-3px)}}
+@keyframes onlinePulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55)} 70%{box-shadow:0 0 0 7px rgba(45,212,191,0)} 100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-28px)} to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(28px)} to{opacity:1;transform:none}}
+@keyframes badgeFlip{0%{transform:rotateX(-90deg); opacity:.2} 60%{transform:rotateX(14deg)} 100%{transform:rotateX(0); opacity:1}}
+@keyframes coralPulse{0%{box-shadow:0 0 0 0 rgba(255,86,48,.5)} 70%{box-shadow:0 0 0 14px rgba(255,86,48,0)} 100%{box-shadow:0 0 0 0 rgba(255,86,48,0)}}
+@keyframes burst{0%{transform:scale(.2); opacity:.8} 100%{transform:scale(2.4); opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes checkDraw{from{stroke-dashoffset:34} to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(.3)} 60%{transform:scale(1.12)} 100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none!important}}
+
+/* collapsible suggestion panel (public chat) — presentation only */
+#chat-chips-panel{max-height:240px; overflow-y:auto; opacity:1; transition:max-height .32s cubic-bezier(.2,.7,.2,1), opacity .25s ease;}
+#chat-suggest.collapsed #chat-chips-panel{max-height:0; opacity:0; overflow:hidden;}
+#chat-suggest-toggle{display:none; align-items:center; gap:7px; margin:0 18px 8px; padding:7px 13px; font-family:'Hanken Grotesk',sans-serif; font-size:12.5px; color:var(--chat-text); background:transparent; border:1px solid var(--chip-border); border-radius:999px; cursor:pointer; transition:background .2s ease, border-color .2s ease;}
+#chat-suggest-toggle:hover{border-color:var(--coral);}
+#chat-suggest-toggle .chev{transition:transform .25s ease;}
+#chat-suggest.collapsed #chat-suggest-toggle .chev{transform:rotate(-90deg);}
+@media (prefers-reduced-motion: reduce){#chat-chips-panel,#chat-suggest-toggle .chev{transition:none!important}}
+
+/* scrollbar + lenis */
+.cf-scroll::-webkit-scrollbar{width:8px;height:8px}
+.cf-scroll::-webkit-scrollbar-thumb{background:rgba(120,110,100,.4); border-radius:8px}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+
+/* chat theme token sets (client-side preview only) */
+[data-theme="dark"]{--chat-bg:#13110D; --chat-surface:#17140F; --chat-text:#F5F1EC; --chat-dim:#A89C90; --chat-border:rgba(245,241,236,.1); --bubble-bot:#211C16; --bubble-bot-text:#F5F1EC; --bubble-user:#FF5630; --bubble-user-text:#0D0B0A; --chat-input-bg:#0F0D0A; --chip-border:rgba(245,241,236,.14); --bubble-shadow:0 1px 2px rgba(0,0,0,.3)}
+[data-theme="glass"]{--chat-bg:rgba(15,13,10,.42); --chat-surface:rgba(33,28,22,.5); --chat-text:#F5F1EC; --chat-dim:#C9BEB2; --chat-border:rgba(245,241,236,.18); --bubble-bot:rgba(245,241,236,.12); --bubble-bot-text:#F5F1EC; --bubble-user:linear-gradient(160deg,#FF6B47,#FF5630); --bubble-user-text:#fff; --chat-input-bg:rgba(245,241,236,.08); --chip-border:rgba(245,241,236,.26); --bubble-shadow:0 2px 10px rgba(0,0,0,.25)}
+[data-theme="light"]{--chat-bg:linear-gradient(165deg,#FFF7F2 0%,#FDEEE6 100%); --chat-surface:#FFFFFF; --chat-text:#2A211A; --chat-dim:#9A8A7C; --chat-border:#F2E5DA; --bubble-bot:linear-gradient(165deg,#FFFFFF,#FFF3EC); --bubble-bot-text:#2A211A; --bubble-user:linear-gradient(160deg,#FF6B47,#FF5630); --bubble-user-text:#fff; --chat-input-bg:#FFF7F2; --chip-border:#F0DDD0; --bubble-shadow:0 6px 18px rgba(214,108,72,.16)}
+
+/* responsive helpers from the design */
+@media (max-width:980px){[data-grid]{grid-template-columns:repeat(2,1fr)!important}}
+@media (max-width:860px){[data-2col]{grid-template-columns:1fr!important}[data-tabwrap]{grid-template-columns:1fr!important}}
+@media (max-width:780px){[data-nav-links]{display:none!important}[data-grid]{grid-template-columns:1fr!important}}
+@media (max-width:680px){[data-grid3]{grid-template-columns:1fr!important}[data-grid2]{grid-template-columns:1fr!important}}
+
+/* ---- hover/active helpers (design style-hover/style-active -> real CSS) ---- */
+.lk{transition:color .25s ease}.lk:hover{color:#F5F1EC}
+.lk-coral{transition:color .25s ease}.lk-coral:hover{color:#FF5630}
+.btn-coral{transition:transform .2s ease, box-shadow .2s ease}
+.btn-coral:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(255,86,48,.42)}
+.btn-coral:active{transform:translateY(0) scale(.97)}
+.btn-coral-sm{transition:transform .2s ease, box-shadow .2s ease}
+.btn-coral-sm:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,86,48,.4)}
+.btn-coral-sm:active{transform:translateY(0) scale(.97)}
+.btn-coral-block{transition:transform .2s ease, box-shadow .2s ease}
+.btn-coral-block:hover{box-shadow:0 12px 30px rgba(255,86,48,.35)}.btn-coral-block:active{transform:scale(.98)}
+.btn-ghost{transition:transform .2s ease, border-color .25s ease, background .25s ease}
+.btn-ghost:hover{border-color:#F5F1EC;background:rgba(245,241,236,.05)}.btn-ghost:active{transform:scale(.97)}
+.ind-card{transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease}
+.ind-card:hover{transform:translateY(-3px);border-color:#FF5630;background:#26201A;box-shadow:0 18px 44px rgba(255,86,48,.12)}
+.docs-link{transition:color .2s ease}.docs-link:hover{color:var(--dark-text)}
+.jump-card{transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease}
+.jump-card:hover{transform:translateY(-2px);border-color:var(--coral);box-shadow:0 14px 32px rgba(42,33,26,.08)}
+.edit-btn{transition:border-color .2s ease, color .2s ease}.edit-btn:hover{border-color:var(--coral);color:var(--coral)}
+
+/* ---- dark form fields (auth, pricing, chat) ---- */
+.dark-field{width:100%;background:var(--dark-bg);border:1px solid var(--dark-border);color:var(--dark-text);border-radius:var(--r-btn);padding:13px 15px;font-family:'Hanken Grotesk',sans-serif;font-size:15px;outline:none;transition:border-color .2s ease}
+.dark-field:focus{border-color:var(--coral)}
+.dark-mono{font-family:'JetBrains Mono',monospace !important;font-size:14px !important;letter-spacing:1px;text-transform:uppercase}
+
+/* ---- light app form fields (configure, businesses) ---- */
+.light-field{width:100%;background:var(--light-surface-2);border:1px solid var(--light-border);color:var(--light-text);border-radius:var(--r-btn);padding:13px 15px;font-family:'Hanken Grotesk',sans-serif;font-size:15px;outline:none;transition:border-color .2s ease,box-shadow .2s ease}
+.light-field:focus{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,86,48,.1)}
+.light-label{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--light-dim);margin-bottom:8px}
+.form-err{list-style:none;padding:0;margin:0 0 8px;color:var(--coral);font-size:13px;font-weight:600}
+
+/* ---- light app shell (top nav) ---- */
+.app-shell{min-height:100vh;background:var(--light-bg);color:var(--light-text)}
+.app-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 6vw;background:rgba(250,246,242,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--light-border)}
+.app-nav-links{display:flex;align-items:center;gap:6px}
+.app-nav-link{padding:8px 14px;border-radius:999px;text-decoration:none;font-size:14px;color:var(--light-dim);transition:background .2s ease,color .2s ease}
+.app-nav-link:hover{color:var(--light-text);background:rgba(42,33,26,.05)}
+.app-nav-link.active{color:var(--coral);background:rgba(255,86,48,.1)}
+.app-logout{background:none;border:none;cursor:pointer;color:var(--light-dim);font-family:inherit;font-size:14px;padding:8px 12px;border-radius:999px;transition:color .2s ease}
+.app-logout:hover{color:var(--coral)}
+.app-main{padding:40px 6vw 90px}
+.app-container{max-width:1120px;margin:0 auto}
+
+/* light buttons used across app screens */
+.lbtn-coral{background:var(--coral);color:#fff;border:none;border-radius:var(--r-btn);padding:13px 22px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.lbtn-coral:hover{box-shadow:0 12px 28px rgba(255,86,48,.3)}.lbtn-coral:active{transform:scale(.97)}
+.lbtn-ghost{background:transparent;color:var(--light-dim);border:1px solid var(--light-border);border-radius:var(--r-btn);padding:11px 16px;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:14px;cursor:pointer;transition:border-color .2s ease,color .2s ease;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.lbtn-ghost:hover{border-color:var(--coral);color:var(--coral)}
+.lcard{background:var(--light-surface);border:1px solid var(--light-border);border-radius:var(--r-card);box-shadow:0 1px 2px rgba(42,33,26,.04),0 12px 30px rgba(42,33,26,.05)}
+.badge-on{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,.16);color:#0E7C66;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px}
+.badge-off{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(168,156,144,.16);color:#857567;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px}
+.flash{padding:12px 16px;border-radius:var(--r-btn);font-size:14px;margin-bottom:14px}
+.flash--success{background:rgba(45,212,191,.14);color:#0E7C66;border:1px solid rgba(45,212,191,.3)}
+.flash--error,.flash--danger{background:rgba(255,86,48,.1);color:var(--coral);border:1px solid rgba(255,86,48,.3)}
+.flash--info{background:rgba(168,156,144,.14);color:var(--light-dim);border:1px solid var(--light-border)}
+
+/* Django-rendered widgets inside light app forms */
+.cfg-form input[type=text],.cfg-form input[type=email],.cfg-form input[type=tel],.cfg-form input[type=url],.cfg-form input[type=number],.cfg-form select,.cfg-form textarea{
+  width:100%;background:var(--light-surface-2);border:1px solid var(--light-border);color:var(--light-text);border-radius:var(--r-btn);
+  padding:13px 15px;font-family:'Hanken Grotesk',sans-serif;font-size:15px;outline:none;transition:border-color .2s ease,box-shadow .2s ease}
+.cfg-form input:focus,.cfg-form select:focus,.cfg-form textarea:focus{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,86,48,.1)}
+.cfg-form textarea{min-height:84px;resize:vertical;line-height:1.5}
+.cfg-form input[type=checkbox]{width:20px;height:20px;accent-color:var(--coral);cursor:pointer}
+.tonebtn{text-align:left;padding:14px 15px;background:transparent;color:var(--light-text);border:1px solid var(--light-border);border-radius:12px;cursor:pointer;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+.tonebtn.active{background:var(--coral);color:#fff;border-color:var(--coral);box-shadow:0 4px 14px rgba(255,86,48,.3)}
+.tonebtn.active .tonebtn-sub{opacity:.85}
+.tonebtn-sub{font-size:12.5px;opacity:.8;margin-top:3px}
+
+/* Django-rendered widgets inside dark forms (auth) */
+.dark-form input[type=text],.dark-form input[type=email],.dark-form input[type=password]{
+  width:100%;background:var(--dark-bg);border:1px solid var(--dark-border);color:var(--dark-text);border-radius:var(--r-btn);
+  padding:13px 15px;font-family:'Hanken Grotesk',sans-serif;font-size:15px;outline:none;transition:border-color .2s ease}
+.dark-form input:focus{border-color:var(--coral)}
+.dark-form .helptext,.dark-form ul.helptext,.dark-form .helptext li{font-size:12px;color:var(--dark-dim);margin-top:6px;line-height:1.5}

@@ -1,8 +1,13 @@
 import pytest
 
-from accounts.models import CustomUser
+from accounts.models import CustomUser, PromoCode
 from businesses.models import Business
 from bots.models import Bot, KnowledgeEntry
+
+
+@pytest.fixture
+def promo_code(db):
+    return PromoCode.objects.create(code="welcome10", is_active=True, max_uses=10)
 
 
 @pytest.fixture

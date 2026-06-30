@@ -13,6 +13,14 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+# Required by Django 4+ for cross-scheme POSTs behind HTTPS (login, dashboard
+# forms) once deployed. Set to e.g. "https://chatify.onrender.com" in prod.
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+
+# Canonical public origin (scheme + host, no trailing slash), e.g.
+# "https://chatify.onrender.com". Used as the source of truth for the embed
+# snippet's domain. Blank in dev → the snippet falls back to the request host.
+SITE_URL = env("SITE_URL", default="").rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -50,6 +58,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
@@ -61,8 +70,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 AUTH_USER_MODEL = "accounts.CustomUser"
 
+# Absolute-path default avoids CWD ambiguity on both Windows and Linux.
+# Set DATABASE_URL in .env to switch to PostgreSQL for production.
+_sqlite_default = "sqlite:///" + str(BASE_DIR / "db.sqlite3").replace("\\", "/")
 DATABASES = {
-    "default": env.db("DATABASE_URL", default="sqlite:///db.sqlite3"),
+    "default": env.db("DATABASE_URL", default=_sqlite_default),
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -95,12 +107,29 @@ LOGOUT_REDIRECT_URL = "/"
 BOT_ENGINE = env("BOT_ENGINE")
 EMBEDDING_THRESHOLD = env("EMBEDDING_THRESHOLD")
 
+# Chatify Pro is a single $10/month plan. An active subscription is required to
+# create a bot. It is granted either by a (currently mocked) checkout or by
+# redeeming this promo code. No payment processor is integrated yet.
+SUBSCRIPTION_PRICE_USD = env.int("SUBSCRIPTION_PRICE_USD", default=10)
+SUBSCRIPTION_PROMO_CODE = env("SUBSCRIPTION_PROMO_CODE", default="testcode87")
+
+# ── AI FAQ generation (onboarding only — NEVER on the per-message chat path) ──
+# Gemini is called only when an owner clicks "Generate FAQs with AI". The public
+# chat endpoint keeps using the local embeddings/tfidf engine at zero cost.
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-2.5-flash")
+# Per-business cooldown (seconds) between AI generations, protecting the shared
+# free-tier quota from being exhausted by one business.
+FAQ_GENERATION_COOLDOWN = env.int("FAQ_GENERATION_COOLDOWN", default=120)
+
 REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.ScopedRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "chat_message": "30/minute",
+        # Platform-wide guard on the shared Gemini key (per authenticated owner).
+        "faq_generate": "20/hour",
     },
 }
 

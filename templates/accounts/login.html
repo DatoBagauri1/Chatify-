@@ -1,35 +1,40 @@
-{% extends "base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in — Chatify</title>
+  <link rel="stylesheet" href="{% static 'css/chatify.css' %}">
+</head>
+<body data-chatify-root>
+<section style="position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:70px 6vw 90px; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255,86,48,.12), transparent 62%);"></div>
+  <div data-anim class="dark-form" style="position:relative; z-index:1; width:min(420px,94vw); background:var(--dark-surface); border:1px solid var(--dark-border); border-radius:20px; padding:38px; box-shadow:0 30px 70px rgba(0,0,0,.45); animation:rise .6s cubic-bezier(.2,.7,.2,1) both;">
+    <a href="{% url 'landing' %}" data-cursor style="display:flex; align-items:center; justify-content:center; margin-bottom:22px; text-decoration:none;"><span style="width:26px; height:26px; border-radius:50%; background:var(--coral);"></span><span style="width:26px; height:26px; border-radius:50%; background:var(--teal); margin-left:-12px; mix-blend-mode:screen;"></span></a>
+    <h1 style="margin:0 0 8px; text-align:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:28px; letter-spacing:-.02em; color:var(--dark-text);">Welcome back</h1>
+    <p style="margin:0 0 28px; text-align:center; font-size:15px; color:var(--dark-dim);">Log in to manage your bots.</p>
 
-{% block title %}Login — ChatBot Platform{% endblock %}
-
-{% block content %}
-<div class="auth-form-container">
-  <h1 class="page-title">Log in</h1>
-
-  <form method="post" class="auth-form">
-    {% csrf_token %}
-
-    {% if form.non_field_errors %}
-      <ul class="form-errors">
-        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
-      </ul>
-    {% endif %}
-
-    {% for field in form %}
-      <div class="form-group">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {% if field.errors %}
-          <ul class="form-errors">
-            {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
-          </ul>
-        {% endif %}
-        {{ field }}
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<ul class="form-err">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--dark-dim); margin-bottom:7px;">Email</label>
+          {% if form.username.errors %}<ul class="form-err">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          {{ form.username }}
+        </div>
+        <div>
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--dark-dim); margin-bottom:7px;">Password</label>
+          {% if form.password.errors %}<ul class="form-err">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          {{ form.password }}
+        </div>
+        <button data-cursor data-ripple type="submit" class="btn-coral-block" style="position:relative; overflow:hidden; margin-top:6px; width:100%; padding:15px; background:var(--coral); color:#0D0B0A; border:none; border-radius:var(--r-btn); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; cursor:pointer;">Log in</button>
       </div>
-    {% endfor %}
-
-    <button type="submit" class="btn btn-primary">Log in</button>
-  </form>
-
-  <p class="auth-switch">No account yet? <a href="{% url 'register' %}">Register</a></p>
-</div>
-{% endblock %}
+    </form>
+    <p style="margin:24px 0 0; text-align:center; font-size:14px; color:var(--dark-dim);">New to Chatify? <a href="{% url 'register' %}" data-cursor style="color:var(--coral); text-decoration:none; font-weight:600;">Create an account</a></p>
+  </div>
+</section>
+<script src="{% static 'js/chatify-landing.js' %}"></script>
+</body>
+</html>

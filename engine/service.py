@@ -65,7 +65,7 @@ def _answer_embeddings(bot, query: str):
 
     entries = list(KnowledgeEntry.objects.filter(bot=bot).exclude(embedding=None))
     if not entries:
-        return bot.fallback_message, None, 0.0
+        return bot.fallback_with_contact(), None, 0.0
 
     model = _get_st_model()
     query_vec = model.encode(query)
@@ -81,7 +81,7 @@ def _answer_embeddings(bot, query: str):
 
     if best_score >= THRESHOLD:
         return best_entry.answer, best_entry, best_score
-    return bot.fallback_message, None, best_score
+    return bot.fallback_with_contact(), None, best_score
 
 
 # ── TF-IDF mode ────────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ def _answer_tfidf(bot, query: str):
 
     cached = _tfidf_cache.get(bot.pk)
     if not cached:
-        return bot.fallback_message, None, 0.0
+        return bot.fallback_with_contact(), None, 0.0
 
     vectorizer, matrix, entries = cached
     query_vec = vectorizer.transform([query])
@@ -124,7 +124,7 @@ def _answer_tfidf(bot, query: str):
 
     if best_score >= THRESHOLD:
         return entries[best_idx].answer, entries[best_idx], best_score
-    return bot.fallback_message, None, best_score
+    return bot.fallback_with_contact(), None, best_score
 
 
 # ── Public API ─────────────────────────────────────────────────────────────

@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — Chatify</title>
+  <link rel="stylesheet" href="{% static 'css/chatify.css' %}">
+</head>
+<body data-chatify-root>
+{% include "marketing/_header.html" %}
+
+<section style="position:relative; min-height:calc(100vh - 60px); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:80px 6vw 100px; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse 55% 50% at 50% 40%, rgba(255,86,48,.14), transparent 64%);"></div>
+
+  <div data-anim style="position:relative; z-index:1; text-align:center; margin-bottom:36px; animation:rise .7s cubic-bezier(.2,.7,.2,1) both;">
+    <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:5px; text-transform:uppercase; color:var(--coral); margin-bottom:16px;">Early access</div>
+    <h1 style="margin:0 0 12px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(34px,5.5vw,64px); line-height:1.04; letter-spacing:-.03em; color:var(--dark-text);">Free while you build.</h1>
+    <p style="margin:0; max-width:480px; font-size:17px; line-height:1.6; color:var(--dark-dim);">Chatify is invite-only right now. Redeem a promo code to unlock your account and start building.</p>
+  </div>
+
+  <div data-anim style="position:relative; z-index:1; width:min(460px,94vw); background:var(--dark-surface); border:1px solid var(--dark-border); border-radius:20px; padding:34px; box-shadow:0 30px 70px rgba(0,0,0,.45); animation:rise .7s cubic-bezier(.2,.7,.2,1) both .08s;">
+    {% if is_subscribed %}
+      <div style="text-align:center; padding:8px 0;">
+        <h2 style="margin:0 0 8px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:26px; color:var(--dark-text);">You're all set 🎉</h2>
+        <p style="margin:0 0 24px; font-size:15px; line-height:1.6; color:var(--dark-dim);">Your account is unlocked. Let's build your first chatbot.</p>
+        <a href="{% url 'bot-create' %}" data-cursor data-ripple class="btn-coral" style="position:relative; overflow:hidden; display:inline-flex; padding:14px 28px; background:var(--coral); color:#0D0B0A; border:none; border-radius:var(--r-btn); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; text-decoration:none;">Create a bot →</a>
+      </div>
+    {% else %}
+      <div style="display:flex; align-items:baseline; gap:10px;">
+        <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:48px; letter-spacing:-.03em; color:var(--dark-text);">$0</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--dark-dim);">/ with promo code</span>
+      </div>
+      <div style="height:1px; background:var(--dark-border); margin:22px 0;"></div>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+        <div style="display:flex; align-items:center; gap:11px; font-size:15px; color:var(--dark-text);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited conversations</div>
+        <div style="display:flex; align-items:center; gap:11px; font-size:15px; color:var(--dark-text);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Train it on your own FAQs</div>
+        <div style="display:flex; align-items:center; gap:11px; font-size:15px; color:var(--dark-text);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Embed anywhere with one snippet</div>
+        <div style="display:flex; align-items:center; gap:11px; font-size:15px; color:var(--dark-text);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Answers 24/7, in any language</div>
+      </div>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'pricing' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="promo">
+          <input type="hidden" name="next" value="{{ next }}">
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--dark-dim); margin-bottom:9px;">Promo code</label>
+          <div style="display:flex; gap:10px;">
+            <input name="promo_code" placeholder="EARLYACCESS" class="dark-field dark-mono" style="flex:1; min-width:0;">
+            <button type="submit" data-cursor data-ripple style="position:relative; overflow:hidden; flex:none; padding:13px 22px; background:var(--coral); color:#0D0B0A; border:none; border-radius:var(--r-btn); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; cursor:pointer;">Apply</button>
+          </div>
+          {% if promo_error %}<p style="margin:12px 0 0; font-size:13px; color:var(--coral);">That code isn't valid. Try <span style="font-family:'JetBrains Mono',monospace;">testcode87</span>.</p>{% endif %}
+          <p style="margin:16px 0 0; font-size:13px; line-height:1.5; color:var(--dark-dim);">No card required. Registration is promo-code only during early access.</p>
+        </form>
+      {% else %}
+        <a href="{% url 'register' %}" data-cursor data-ripple class="btn-coral" style="position:relative; overflow:hidden; display:flex; justify-content:center; padding:14px; background:var(--coral); color:#0D0B0A; border:none; border-radius:var(--r-btn); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; text-decoration:none;">Get started with a code →</a>
+        <p style="margin:16px 0 0; font-size:13px; line-height:1.5; color:var(--dark-dim); text-align:center;">No card required. Registration is promo-code only during early access.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% include "marketing/_footer.html" %}
+<script src="{% static 'js/chatify-landing.js' %}"></script>
+</body>
+</html>

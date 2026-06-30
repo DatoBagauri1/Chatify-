@@ -1,0 +1,49 @@
+# Local development stack: Django (live-reload runserver) + PostgreSQL.
+# Usage:
+#   docker compose up --build      # start the app at http://localhost:8000
+#   docker compose run --rm web pytest --tb=short -q
+#   docker compose run --rm web python manage.py createsuperuser
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: chatbots
+      POSTGRES_USER: chatbots
+      POSTGRES_PASSWORD: chatbots
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbots"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app                       # live code reload
+      - hfcache:/home/appuser/.cache # persist any downloaded ML models
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      SECRET_KEY: dev-insecure-change-me
+      DEBUG: "True"
+      DATABASE_URL: postgres://chatbots:chatbots@db:5432/chatbots
+      ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
+      # tfidf needs no model download — fast startup. Switch to "embeddings"
+      # for higher-accuracy matching (downloads ~80 MB on first request).
+      BOT_ENGINE: tfidf
+      EMBEDDING_THRESHOLD: "0.45"
+      # Tells the entrypoint to wait for the db service before migrating.
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  hfcache:

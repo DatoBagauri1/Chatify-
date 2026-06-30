@@ -1,13 +1,45 @@
+from urllib.parse import urlencode
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.cache import cache
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 
 from businesses.models import Business
 
+from .faq_ai import FaqGenerationError, generate_faqs
 from .models import Bot, KnowledgeEntry
+
+
+class SubscriptionRequiredMixin:
+    """Require an active Chatify Pro subscription before the view runs.
+
+    Stacks below LoginRequiredMixin (which handles anonymous users first), so
+    by the time this runs the user is authenticated. Unsubscribed users are
+    sent to the pricing page to buy or redeem a promo code, preserving where
+    they were headed via ``next``.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_subscribed:
+            messages.info(
+                request,
+                _("An active subscription is required to create a bot. "
+                  "Subscribe or enter a promo code to continue."),
+            )
+            url = reverse("pricing") + "?" + urlencode({"next": request.get_full_path()})
+            return redirect(url)
+        return super().dispatch(request, *args, **kwargs)
 
 
 # ── Bot views ──────────────────────────────────────────────────────────────
@@ -21,9 +53,9 @@ class BotListView(LoginRequiredMixin, ListView):
         return Bot.objects.filter(business__owner=self.request.user).select_related("business")
 
 
-class BotCreateView(LoginRequiredMixin, CreateView):
+class BotCreateView(LoginRequiredMixin, SubscriptionRequiredMixin, CreateView):
     model = Bot
-    fields = ["business", "name", "greeting", "fallback_message", "tone"]
+    fields = ["business", "name", "greeting", "fallback_message", "contact_phone", "tone"]
     template_name = "bots/form.html"
     success_url = reverse_lazy("bot-list")
 
@@ -34,14 +66,14 @@ class BotCreateView(LoginRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["form_title"] = "Create Bot"
-        ctx["submit_label"] = "Create"
+        ctx["form_title"] = _("Create Bot")
+        ctx["submit_label"] = _("Create")
         return ctx
 
 
 class BotUpdateView(LoginRequiredMixin, UpdateView):
     model = Bot
-    fields = ["name", "greeting", "fallback_message", "tone", "is_active"]
+    fields = ["name", "greeting", "fallback_message", "contact_phone", "tone", "is_active"]
     template_name = "bots/form.html"
     success_url = reverse_lazy("bot-list")
 
@@ -50,9 +82,13 @@ class BotUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["form_title"] = "Edit Bot"
-        ctx["submit_label"] = "Save changes"
+        ctx["form_title"] = _("Edit Bot")
+        ctx["submit_label"] = _("Save changes")
         ctx["bot"] = self.object
+        # Source of truth for the embed snippet's domain: the env-configured
+        # SITE_URL in production, falling back to the request host in dev.
+        # Never a hardcoded localhost — the snippet reflects wherever the app runs.
+        ctx["embed_origin"] = settings.SITE_URL or self.request.build_absolute_uri("/").rstrip("/")
         return ctx
 
 
@@ -73,8 +109,11 @@ class BotActivateView(LoginRequiredMixin, View):
         # TODO: payment integration (Stripe/Paddle) gates this in production.
         bot.is_active = not bot.is_active
         bot.save(update_fields=["is_active"])
-        state = "activated" if bot.is_active else "deactivated"
-        messages.success(request, f'Bot "{bot.name}" has been {state}.')
+        if bot.is_active:
+            msg = _('Bot "%(name)s" has been activated.') % {"name": bot.name}
+        else:
+            msg = _('Bot "%(name)s" has been deactivated.') % {"name": bot.name}
+        messages.success(request, msg)
         return redirect("bot-list")
 
 
@@ -118,8 +157,8 @@ class KnowledgeCreateView(LoginRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["bot"] = self.bot
-        ctx["form_title"] = "Add Knowledge Entry"
-        ctx["submit_label"] = "Add"
+        ctx["form_title"] = _("Add Knowledge Entry")
+        ctx["submit_label"] = _("Add")
         return ctx
 
 
@@ -138,8 +177,8 @@ class KnowledgeUpdateView(LoginRequiredMixin, UpdateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["bot"] = self.bot
-        ctx["form_title"] = "Edit Knowledge Entry"
-        ctx["submit_label"] = "Save"
+        ctx["form_title"] = _("Edit Knowledge Entry")
+        ctx["submit_label"] = _("Save")
         return ctx
 
 
@@ -203,3 +242,109 @@ class KnowledgeBulkAddView(LoginRequiredMixin, View):
         if current_q and current_a:
             pairs.append((current_q, current_a))
         return pairs
+
+
+# ── AI FAQ generation (onboarding only — never on the chat path) ─────────────
+
+class FaqGenerateThrottle(ScopedRateThrottle):
+    """Platform-wide guard on the shared Gemini key, per authenticated owner."""
+
+    scope = "faq_generate"
+
+
+class FaqGenerateView(APIView):
+    """POST /bots/<bot_pk>/knowledge/generate/
+
+    Owner-only. Sends the business description to Gemini and returns drafted
+    Q&A pairs as JSON for in-page review. Persists NOTHING — the owner must
+    approve via FaqSaveView. Protected by a per-owner DRF throttle and a
+    per-business cooldown so one business can't drain the shared free quota.
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [FaqGenerateThrottle]
+    throttle_scope = "faq_generate"
+
+    def post(self, request, bot_pk):
+        bot = get_object_or_404(Bot, pk=bot_pk, business__owner=request.user)
+
+        description = (request.data.get("description") or "").strip()
+        if len(description) < 20:
+            return Response(
+                {"error": "Please describe your business in a bit more detail first "
+                          "(at least a sentence or two)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cooldown = getattr(settings, "FAQ_GENERATION_COOLDOWN", 120)
+        cooldown_key = f"faq_cooldown:{bot.business_id}"
+        if cache.get(cooldown_key):
+            return Response(
+                {"error": "You just generated FAQs for this business. "
+                          "Please wait a couple of minutes before generating again."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        # Tailor generation to the business's saved industry (skip the generic
+        # "Other"). No extra input needed from the owner.
+        biz = bot.business
+        industry = "" if biz.industry == "other" else biz.get_industry_display()
+        try:
+            result = generate_faqs(description, business_type=industry)
+        except FaqGenerationError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+
+        # Only start the cooldown after a successful call.
+        cache.set(cooldown_key, True, timeout=cooldown)
+        return Response({
+            "faqs": result["faqs"],
+            "suggested_questions": result["suggested_questions"],
+        })
+
+
+class FaqSaveView(LoginRequiredMixin, View):
+    """POST /bots/<bot_pk>/knowledge/save-generated/
+
+    Persists the owner-approved pairs. Creates each KnowledgeEntry with
+    .create() (not bulk_create) so the existing post_save re-embedding signal
+    fires per entry — making these identical to manually-added entries.
+    """
+
+    def post(self, request, bot_pk):
+        bot = _get_bot_for_owner(request, bot_pk)
+        questions = request.POST.getlist("question")
+        answers = request.POST.getlist("answer")
+
+        created = 0
+        for question, answer in zip(questions, answers):
+            question, answer = question.strip(), answer.strip()
+            if question and answer:
+                KnowledgeEntry.objects.create(
+                    bot=bot, question=question[:500], answer=answer
+                )
+                created += 1
+
+        # Approved suggested questions → bot.suggested_questions (chips on the
+        # public page). Only touch the field if the form actually carried it,
+        # so saving FAQs alone never wipes existing chips.
+        suggested_saved = 0
+        if "suggested" in request.POST:
+            suggested = [s.strip() for s in request.POST.getlist("suggested") if s.strip()][:3]
+            bot.suggested_questions = suggested
+            bot.save(update_fields=["suggested_questions"])
+            suggested_saved = len(suggested)
+
+        if created or suggested_saved:
+            parts = []
+            if created:
+                parts.append(f"{created} FAQ{'' if created == 1 else 's'}")
+            if suggested_saved:
+                parts.append(f"{suggested_saved} suggested question{'' if suggested_saved == 1 else 's'}")
+            messages.success(
+                request,
+                "Saved " + " and ".join(parts) + ". "
+                "They're now live like any other entry.",
+            )
+        else:
+            messages.error(request, "Nothing was approved, so nothing was saved.")
+        return redirect("knowledge-list", bot_pk=bot.pk)

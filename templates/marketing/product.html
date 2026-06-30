@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product — Chatify</title>
+  <link rel="stylesheet" href="{% static 'css/chatify.css' %}">
+  <style>
+    .tabbtn{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 18px;background:transparent;color:var(--dark-dim);border:1px solid var(--dark-border);border-radius:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:16px;transition:background .3s ease,color .3s ease,border-color .3s ease}
+    .tabbtn.active{background:var(--dark-surface-2);color:var(--dark-text);border-color:var(--coral)}
+    .ppanel{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .4s ease, transform .4s ease;display:grid;grid-template-rows:auto 1fr;gap:22px}
+    .ppanel.active{opacity:1;pointer-events:auto;transform:none}
+    .pstat{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dark-dim);margin-bottom:8px}
+    .pval{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:21px;color:var(--dark-text)}
+  </style>
+</head>
+<body data-chatify-root>
+{% include "marketing/_header.html" %}
+
+<section style="position:relative; padding:80px 6vw 100px; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse 50% 40% at 80% 10%, rgba(45,212,191,.08), transparent 60%), radial-gradient(ellipse 50% 40% at 10% 90%, rgba(255,86,48,.1), transparent 60%);"></div>
+  <div style="position:relative; z-index:1; max-width:1180px; margin:0 auto;">
+    <div data-reveal style="opacity:0; transform:translateY(20px); transition:opacity .7s ease, transform .7s ease;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:5px; text-transform:uppercase; color:var(--coral); margin-bottom:18px;">See it in action</div>
+      <h1 style="margin:0 0 14px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(32px,5vw,60px); line-height:1.04; letter-spacing:-.03em; color:var(--dark-text); max-width:760px;">One chatbot, shaped to your business.</h1>
+      <p style="margin:0; max-width:560px; font-size:17px; line-height:1.6; color:var(--dark-dim);">Pick an industry to preview how Chatify answers real customer questions out of the box.</p>
+    </div>
+
+    <div data-tabwrap style="display:grid; grid-template-columns:240px 1fr; gap:34px; margin-top:48px; align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="tabbtn active" data-tab="hospitality" data-cursor onclick="showTab('hospitality')"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--coral);">01</span>Hospitality</button>
+        <button class="tabbtn" data-tab="retail" data-cursor onclick="showTab('retail')"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--coral);">02</span>Retail</button>
+        <button class="tabbtn" data-tab="healthcare" data-cursor onclick="showTab('healthcare')"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--coral);">03</span>Healthcare</button>
+      </div>
+
+      <div style="position:relative; min-height:560px;">
+        {% for p in panels %}
+        <div class="ppanel{% if forloop.first %} active{% endif %}" data-panel="{{ p.key }}">
+          <div style="background:var(--dark-surface); border:1px solid var(--dark-border); border-radius:18px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,.4);">
+            <div style="display:flex; align-items:center; gap:11px; padding-bottom:14px; border-bottom:1px solid var(--dark-border); margin-bottom:14px;">
+              <span style="display:flex;"><span style="width:20px; height:20px; border-radius:50%; background:var(--coral);"></span><span style="width:20px; height:20px; border-radius:50%; background:var(--teal); margin-left:-9px; mix-blend-mode:screen;"></span></span>
+              <div><div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; color:var(--dark-text);">{{ p.biz }}</div><div style="font-size:12px; color:var(--teal);">Online</div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <div style="align-self:flex-start; max-width:80%; padding:10px 13px; background:var(--dark-surface-2); color:var(--dark-text); border-radius:14px 14px 14px 4px; font-size:14px; line-height:1.45;">{{ p.m1 }}</div>
+              <div style="align-self:flex-end; max-width:80%; padding:10px 13px; background:var(--coral); color:#0D0B0A; border-radius:14px 14px 4px 14px; font-size:14px; line-height:1.45;">{{ p.m2 }}</div>
+              <div style="align-self:flex-start; max-width:80%; padding:10px 13px; background:var(--dark-surface-2); color:var(--dark-text); border-radius:14px 14px 14px 4px; font-size:14px; line-height:1.45;">{{ p.m3 }}</div>
+            </div>
+          </div>
+          <div data-grid2 style="display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--dark-border); border:1px solid var(--dark-border); border-radius:14px; overflow:hidden;">
+            <div style="background:var(--dark-bg); padding:18px 20px;"><div class="pstat">Setup time</div><div class="pval">&lt; 5 min</div></div>
+            <div style="background:var(--dark-bg); padding:18px 20px;"><div class="pstat">Cost / message</div><div class="pval" style="color:var(--coral);">$0</div></div>
+            <div style="background:var(--dark-bg); padding:18px 20px;"><div class="pstat">Availability</div><div class="pval">24/7</div></div>
+            <div style="background:var(--dark-bg); padding:18px 20px;"><div class="pstat">Knowledge base</div><div class="pval">{{ p.kb }}</div></div>
+            <div style="background:var(--dark-bg); padding:18px 20px;"><div class="pstat">Languages</div><div class="pval">Multilingual</div></div>
+            <div style="background:var(--dark-bg); padding:18px 20px;"><div class="pstat">Embed</div><div class="pval">One snippet</div></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "marketing/_footer.html" %}
+<script src="{% static 'js/chatify-landing.js' %}"></script>
+<script>
+function showTab(key){
+  document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active', b.getAttribute('data-tab')===key);});
+  document.querySelectorAll('.ppanel').forEach(function(p){p.classList.toggle('active', p.getAttribute('data-panel')===key);});
+}
+</script>
+</body>
+</html>

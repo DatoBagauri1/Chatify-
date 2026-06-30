@@ -1,32 +1,155 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}{{ form_title }} — ChatBot Platform{% endblock %}
+{% block title %}{{ form_title }} — Chatify{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">{{ form_title }}</h1>
-  {% if bot %}<p class="text-muted">Public URL: /b/{{ bot.slug }}/</p>{% endif %}
-</div>
+<div class="app-container" style="max-width:760px;">
+  <form method="post" id="bot-form" class="cfg-form">
+    {% csrf_token %}
 
-<form method="post" class="content-form">
-  {% csrf_token %}
-
-  {% for field in form %}
-    <div class="form-group">
-      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {% if field.errors %}
-        <ul class="form-errors">
-          {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
-        </ul>
-      {% endif %}
-      {{ field }}
-      {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+    <div data-anim style="margin-bottom:32px; animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--coral); margin-bottom:10px;">Configure bot</div>
+      <h1 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:-.02em; color:var(--light-text);">{{ form_title }}</h1>
+      <p style="margin:8px 0 0; font-size:15px; color:var(--light-dim);">Three quick sections. Fill them in and your assistant is ready to go.</p>
     </div>
-  {% endfor %}
 
-  <div class="form-actions">
-    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
-    <a href="{% url 'bot-list' %}" class="btn">Cancel</a>
+    {% if form.non_field_errors %}<ul class="form-err">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+
+      <!-- Section 1: Your business -->
+      <div data-anim class="lcard" style="padding:26px; box-shadow:0 1px 2px rgba(42,33,26,.04),0 14px 34px rgba(42,33,26,.05); animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both .04s;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+          <span style="flex:none; width:42px; height:42px; border-radius:12px; background:rgba(255,86,48,.1); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 21V8l8-5 8 5v13" stroke="#FF5630" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-6h6v6" stroke="#FF5630" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <div style="flex:1;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--coral);">01</span><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; color:var(--light-text);">Your business</h2></div></div>
+        </div>
+        {% if form.business %}
+        <label class="light-label">Business</label>
+        {% if form.business.errors %}<ul class="form-err">{% for e in form.business.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        {{ form.business }}
+        {% endif %}
+      </div>
+
+      <!-- Section 2: Personality -->
+      <div data-anim class="lcard" style="padding:26px; box-shadow:0 1px 2px rgba(42,33,26,.04),0 14px 34px rgba(42,33,26,.05); animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both .1s;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+          <span style="flex:none; width:42px; height:42px; border-radius:12px; background:rgba(45,212,191,.14); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#0E9C82" stroke-width="1.8"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" stroke="#0E9C82" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <div style="flex:1;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--coral);">02</span><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; color:var(--light-text);">Personality</h2></div></div>
+        </div>
+        <label class="light-label">Bot name</label>
+        {% if form.name.errors %}<ul class="form-err">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        {{ form.name }}
+        <label class="light-label" style="margin-top:20px;">Tone of voice</label>
+        <div data-2col style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+          <button type="button" class="tonebtn" data-tonebtn data-value="professional" data-cursor onclick="setTone('professional')"><div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;">Professional</div><div class="tonebtn-sub">Polished &amp; formal</div></button>
+          <button type="button" class="tonebtn" data-tonebtn data-value="friendly" data-cursor onclick="setTone('friendly')"><div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;">Friendly</div><div class="tonebtn-sub">Warm &amp; casual</div></button>
+          <button type="button" class="tonebtn" data-tonebtn data-value="concise" data-cursor onclick="setTone('concise')"><div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;">Concise</div><div class="tonebtn-sub">Short &amp; direct</div></button>
+        </div>
+        <div style="margin-top:12px;">{{ form.tone }}</div>
+      </div>
+
+      <!-- Section 3: Messages -->
+      <div data-anim class="lcard" style="padding:26px; box-shadow:0 1px 2px rgba(42,33,26,.04),0 14px 34px rgba(42,33,26,.05); animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both .16s;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+          <span style="flex:none; width:42px; height:42px; border-radius:12px; background:rgba(255,86,48,.1); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 12a8 8 0 01-11.5 7.2L4 20l.8-5.5A8 8 0 1121 12z" stroke="#FF5630" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <div style="flex:1;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--coral);">03</span><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; color:var(--light-text);">Messages</h2></div></div>
+        </div>
+        <label class="light-label">Welcome message <span style="text-transform:none;letter-spacing:0;color:var(--light-dim);">— the first thing visitors see</span></label>
+        {% if form.greeting.errors %}<ul class="form-err">{% for e in form.greeting.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        {{ form.greeting }}
+        <label class="light-label" style="margin-top:20px;">Fallback <span style="text-transform:none;letter-spacing:0;color:var(--light-dim);">— when the bot isn't sure</span></label>
+        {% if form.fallback_message.errors %}<ul class="form-err">{% for e in form.fallback_message.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        {{ form.fallback_message }}
+        <label class="light-label" style="margin-top:20px;">Contact phone <span style="text-transform:none;letter-spacing:0;color:var(--light-dim);">— optional, added to the fallback</span></label>
+        {{ form.contact_phone }}
+        {% if form.is_active %}
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; padding:14px 16px; border:1px solid var(--light-border); border-radius:12px; background:var(--light-surface-2);">
+          <div><div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; color:var(--light-text);">Active</div><div style="font-size:12px; color:var(--light-dim); margin-top:2px;">When on, the public chat page is live.</div></div>
+          {{ form.is_active }}
+        </div>
+        {% endif %}
+      </div>
+
+      <div data-anim style="display:flex; justify-content:flex-end; gap:12px; animation:riseIn .55s ease both .2s;">
+        <a href="{% url 'bot-list' %}" data-cursor class="lbtn-ghost" style="padding:13px 22px;">Cancel</a>
+        <button type="submit" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden; padding:13px 26px;">Save bot</button>
+      </div>
+    </div>
+  </form>
+
+  {% if bot %}
+  {% with host=embed_origin %}
+  <!-- Get embed code (edit only — needs a saved slug) -->
+  <div data-anim class="lcard" style="margin-top:20px; padding:26px; box-shadow:0 1px 2px rgba(42,33,26,.04),0 14px 34px rgba(42,33,26,.05); animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both .22s;">
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+      <span style="flex:none; width:42px; height:42px; border-radius:12px; background:rgba(45,212,191,.14); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12" stroke="#0E9C82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div style="flex:1;"><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; color:var(--light-text);">Get embed code</h2><p style="margin:4px 0 0; font-size:13px; color:var(--light-dim);">Add live chat to your own website. The bot must be Active for the widget to load.</p></div>
+    </div>
+
+    <!-- Option 1: floating bubble -->
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;">
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; color:var(--light-text);">Floating bubble <span style="font-weight:400; color:var(--light-dim);">— recommended</span></span>
+      <button type="button" class="lbtn-ghost" data-cursor onclick="copyEmbed('embed-snip-bubble', this)" style="padding:7px 14px; font-size:13px;">Copy</button>
+    </div>
+    <pre id="embed-snip-bubble" style="margin:0 0 22px; border:1px solid var(--light-border); border-radius:12px; padding:16px 18px; overflow-x:auto; background:#1A1714;"><code style="font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.7; color:#EDE6DF; white-space:pre;">&lt;!-- Chatify widget --&gt;
+&lt;script&gt;
+  window.chatifyConfig = &#123; bot: "{{ bot.slug }}" &#125;;
+&lt;/script&gt;
+&lt;script src="{{ host }}{% static 'widget.js' %}" async&gt;&lt;/script&gt;</code></pre>
+
+    <!-- Option 2: inline iframe -->
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;">
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; color:var(--light-text);">Inline iframe <span style="font-weight:400; color:var(--light-dim);">— place it in a page section</span></span>
+      <button type="button" class="lbtn-ghost" data-cursor onclick="copyEmbed('embed-snip-iframe', this)" style="padding:7px 14px; font-size:13px;">Copy</button>
+    </div>
+    <pre id="embed-snip-iframe" style="margin:0; border:1px solid var(--light-border); border-radius:12px; padding:16px 18px; overflow-x:auto; background:#1A1714;"><code style="font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.7; color:#EDE6DF; white-space:pre;">&lt;iframe src="{{ host }}{% url 'bot-embed' bot.slug %}"
+        width="400" height="600" style="border:none;"&gt;&lt;/iframe&gt;</code></pre>
   </div>
-</form>
+  {% endwith %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+window.setTone = function (val) {
+  var sel = document.querySelector('[name="tone"]');
+  if (sel) sel.value = val;
+  document.querySelectorAll('[data-tonebtn]').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-value') === val);
+  });
+};
+(function () {
+  var sel = document.querySelector('[name="tone"]');
+  var current = (sel && sel.value) || 'professional';
+  document.querySelectorAll('[data-tonebtn]').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-value') === current);
+  });
+})();
+
+// Copy-to-clipboard with a brief "✓ Copied!" flip (reused for both snippets).
+function chatifyFallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+  document.body.removeChild(ta);
+}
+window.copyEmbed = function (id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.textContent;           // entities decoded → the real snippet
+  function flip() {
+    if (!btn.getAttribute('data-orig')) btn.setAttribute('data-orig', btn.textContent);
+    btn.textContent = '✓ Copied!';
+    setTimeout(function () { btn.textContent = btn.getAttribute('data-orig'); }, 1500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(flip, function () { chatifyFallbackCopy(text); flip(); });
+  } else {
+    chatifyFallbackCopy(text); flip();
+  }
+};
+</script>
 {% endblock %}

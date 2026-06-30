@@ -7,3 +7,4 @@ gunicorn
 sentence-transformers
 scikit-learn
 numpy
+google-genai

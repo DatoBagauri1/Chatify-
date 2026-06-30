@@ -13,3 +13,7 @@ build/
 .coverage
 htmlcov/
 .hf_cache/
+.DS_Store
+# local working notes / scratch (not source)
+dinst.txt
+testdata

@@ -1,45 +1,153 @@
 {% extends "base.html" %}
 
-{% block title %}Knowledge — {{ bot.name }} — ChatBot Platform{% endblock %}
+{% block title %}Knowledge — {{ bot.name }} — Chatify{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">Knowledge: {{ bot.name }}</h1>
-  <div>
-    <a href="{% url 'knowledge-create' bot.pk %}" class="btn btn-primary">Add entry</a>
-    <a href="{% url 'knowledge-bulk-add' bot.pk %}" class="btn">Bulk add (FAQ)</a>
+<div class="app-container" style="max-width:820px;">
+
+  {% if messages %}<div role="status">{% for message in messages %}<div class="flash flash--{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+  <div data-anim style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px; animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--coral); margin-bottom:10px;">{{ bot.name }} · {{ entries|length }} entr{{ entries|length|pluralize:"y,ies" }}</div>
+      <h1 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:-.02em; color:var(--light-text);">Knowledge base</h1>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="{% url 'knowledge-bulk-add' bot.pk %}" data-cursor class="lbtn-ghost">Bulk add</a>
+      <a href="{% url 'knowledge-create' bot.pk %}" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">+ Add entry</a>
+    </div>
   </div>
+
+  <p style="margin:0 0 20px;"><a href="{% url 'bot-list' %}" data-cursor class="lbtn-ghost" style="padding:8px 14px; font-size:13px;">← Back to bots</a></p>
+
+  <!-- AI FAQ generation (onboarding only; never on the public chat path) -->
+  <div data-anim class="lcard cfg-form" style="padding:26px; margin-bottom:24px; animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both .04s;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+      <span style="width:38px; height:38px; border-radius:11px; background:rgba(255,86,48,.1); display:flex; align-items:center; justify-content:center; font-size:18px;">✨</span>
+      <h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; color:var(--light-text);">Generate FAQs with AI</h2>
+    </div>
+    <p style="margin:0 0 14px; font-size:14px; color:var(--light-dim);">Describe your business — services, hours, pricing, policies, location. The AI drafts Q&amp;A pairs (tailored to your industry) for you to review and approve. Nothing is saved until you approve it.</p>
+    <textarea id="ai-desc" rows="5" placeholder="e.g. Bella Vista Café is a specialty coffee roaster open Mon–Fri 7am–6pm and weekends 8am–4pm. We sell espresso drinks, pour-overs, and beans, and take bookings…"></textarea>
+    <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+      <button id="ai-generate-btn" type="button" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;" data-url="{% url 'faq-generate' bot.pk %}">Generate FAQs with AI</button>
+      <span id="ai-status" style="font-size:13px; color:var(--light-dim);"></span>
+    </div>
+
+    <form id="ai-review-form" method="post" action="{% url 'faq-save' bot.pk %}" style="display:none; margin-top:20px;">
+      {% csrf_token %}
+      <div id="ai-suggested-section" style="display:none; margin-bottom:20px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <strong style="font-size:14px;">Suggested starter questions</strong>
+          <span style="font-size:12px; color:var(--light-dim);">Shown as clickable chips on your chat page</span>
+        </div>
+        <div id="ai-suggested-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <strong style="font-size:14px;">Review drafted FAQs <span id="ai-count" style="color:var(--light-dim); font-weight:500;"></span></strong>
+        <span style="font-size:12px; color:var(--light-dim);">Edit or delete any before saving</span>
+      </div>
+      <div id="ai-review-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="submit" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">Save all approved</button>
+        <button type="button" id="ai-discard-btn" data-cursor class="lbtn-ghost">Discard drafts</button>
+      </div>
+    </form>
+  </div>
+
+  {% if entries %}
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    {% for entry in entries %}
+    <div class="lcard" style="padding:18px 20px;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; color:var(--light-text);">{{ entry.question }}</div>
+      <div style="margin-top:5px; font-size:14px; line-height:1.55; color:var(--light-dim);">{{ entry.answer|truncatewords:30 }}</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--light-dim);">
+          <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:{% if entry.embedding %}#0E9C82{% else %}#C9BEB2{% endif %}; margin-right:5px;"></span>{% if entry.embedding %}Embedded{% else %}Not embedded{% endif %} · {{ entry.updated_at|date:"Y-m-d" }}</span>
+        <span style="display:flex; gap:8px;">
+          <a href="{% url 'knowledge-update' bot.pk entry.pk %}" data-cursor class="lbtn-ghost" style="padding:7px 13px; font-size:13px;">Edit</a>
+          <a href="{% url 'knowledge-delete' bot.pk entry.pk %}" data-cursor class="lbtn-ghost" style="padding:7px 13px; font-size:13px; color:var(--coral); border-color:rgba(255,86,48,.3);">Delete</a>
+        </span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="lcard" style="padding:44px 24px; text-align:center;">
+      <div style="font-size:36px; margin-bottom:8px;">📖</div>
+      <h3 style="margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:18px; color:var(--light-text);">No knowledge entries yet</h3>
+      <p style="margin:0 0 18px; color:var(--light-dim);">Add Q&amp;A pairs so your bot can answer visitor questions.</p>
+      <a href="{% url 'knowledge-create' bot.pk %}" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">Add first entry</a>
+    </div>
+  {% endif %}
+
 </div>
+{% endblock %}
 
-<p><a href="{% url 'bot-list' %}">&larr; Back to bots</a></p>
+{% block extra_scripts %}
+<script>
+(function () {
+  "use strict";
+  var CSRF = "{{ csrf_token }}";
+  var btn = document.getElementById("ai-generate-btn");
+  var descEl = document.getElementById("ai-desc");
+  var statusEl = document.getElementById("ai-status");
+  var form = document.getElementById("ai-review-form");
+  var listEl = document.getElementById("ai-review-list");
+  var countEl = document.getElementById("ai-count");
+  var discard = document.getElementById("ai-discard-btn");
+  var sugSection = document.getElementById("ai-suggested-section");
+  var sugList = document.getElementById("ai-suggested-list");
+  var FIELD = "width:100%;background:var(--light-surface-2);border:1px solid var(--light-border);color:var(--light-text);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;";
 
-{% if entries %}
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Question</th>
-        <th>Answer (preview)</th>
-        <th>Embedded</th>
-        <th>Updated</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for entry in entries %}
-      <tr>
-        <td>{{ entry.question }}</td>
-        <td>{{ entry.answer|truncatewords:15 }}</td>
-        <td>{% if entry.embedding %}&#10003;{% else %}&mdash;{% endif %}</td>
-        <td>{{ entry.updated_at|date:"Y-m-d" }}</td>
-        <td>
-          <a href="{% url 'knowledge-update' bot.pk entry.pk %}" class="btn">Edit</a>
-          <a href="{% url 'knowledge-delete' bot.pk entry.pk %}" class="btn btn-danger">Delete</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% else %}
-  <p>No knowledge entries yet. <a href="{% url 'knowledge-create' bot.pk %}">Add the first one.</a></p>
-{% endif %}
+  function setStatus(m, err) { statusEl.textContent = m || ""; statusEl.style.color = err ? "#FF5630" : "var(--light-dim)"; }
+  function updateCount() { var n = listEl.querySelectorAll(".ai-pair").length; countEl.textContent = "(" + n + ")"; if (n === 0) form.style.display = "none"; }
+
+  function addPair(pair) {
+    var row = document.createElement("div"); row.className = "ai-pair";
+    row.style.cssText = "border:1px solid var(--light-border);border-radius:12px;padding:12px 14px;background:var(--light-surface-2);";
+    var q = document.createElement("input"); q.name = "question"; q.type = "text"; q.value = pair.question || ""; q.maxLength = 500;
+    q.style.cssText = FIELD + "font-weight:600;margin-bottom:8px;background:#fff;";
+    var a = document.createElement("textarea"); a.name = "answer"; a.rows = 2; a.value = pair.answer || "";
+    a.style.cssText = FIELD + "line-height:1.5;resize:vertical;background:#fff;";
+    var del = document.createElement("button"); del.type = "button"; del.textContent = "Delete"; del.className = "lbtn-ghost";
+    del.style.cssText = "margin-top:8px;padding:6px 12px;font-size:13px;color:var(--coral);border-color:rgba(255,86,48,.3);";
+    del.addEventListener("click", function () { row.remove(); updateCount(); });
+    row.appendChild(q); row.appendChild(a); row.appendChild(del); listEl.appendChild(row);
+  }
+  function addSuggestion(text) {
+    var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;align-items:center;";
+    var chip = document.createElement("span"); chip.textContent = "💬"; chip.style.flex = "none";
+    var inp = document.createElement("input"); inp.name = "suggested"; inp.type = "text"; inp.value = text || ""; inp.maxLength = 200;
+    inp.style.cssText = FIELD + "background:#fff;";
+    var del = document.createElement("button"); del.type = "button"; del.textContent = "Remove"; del.className = "lbtn-ghost";
+    del.style.cssText = "padding:6px 12px;font-size:13px;";
+    del.addEventListener("click", function () { row.remove(); });
+    row.appendChild(chip); row.appendChild(inp); row.appendChild(del); sugList.appendChild(row);
+  }
+
+  btn.addEventListener("click", function () {
+    var description = (descEl.value || "").trim();
+    if (description.length < 20) { setStatus("Please add a longer description first.", true); return; }
+    btn.disabled = true; setStatus("Generating… this can take a few seconds.");
+    fetch(btn.dataset.url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF }, body: JSON.stringify({ description: description }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) { setStatus((r.data && r.data.error) || "Something went wrong. Please try again.", true); return; }
+        var faqs = (r.data && r.data.faqs) || [];
+        var suggestions = (r.data && r.data.suggested_questions) || [];
+        if (!faqs.length) { setStatus("No FAQs were drafted. Add more detail and try again.", true); return; }
+        listEl.innerHTML = ""; sugList.innerHTML = "";
+        suggestions.forEach(addSuggestion);
+        sugSection.style.display = suggestions.length ? "block" : "none";
+        faqs.forEach(addPair); updateCount(); form.style.display = "block";
+        var msg = "Drafted " + faqs.length + " FAQs"; if (suggestions.length) msg += " and " + suggestions.length + " starter questions";
+        setStatus(msg + " — review, edit, then save.");
+      })
+      .catch(function () { btn.disabled = false; setStatus("Network error. Please try again, or add FAQs manually.", true); });
+  });
+
+  discard.addEventListener("click", function () { listEl.innerHTML = ""; sugList.innerHTML = ""; sugSection.style.display = "none"; form.style.display = "none"; setStatus("Drafts discarded."); });
+})();
+</script>
 {% endblock %}

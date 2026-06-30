@@ -9,7 +9,41 @@ A multi-tenant SaaS where any business can create a hosted chatbot powered by th
 - sentence-transformers (`all-MiniLM-L6-v2`) or scikit-learn TF-IDF for local inference
 - Nginx + Gunicorn (production)
 
-## Local Setup
+## Run with Docker (recommended)
+
+The only prerequisite is Docker Desktop (or Docker Engine + Compose). No local
+Python or PostgreSQL install needed.
+
+```bash
+docker compose up --build
+```
+
+This builds the image, starts PostgreSQL, waits for it, applies migrations, and
+serves the app with live code reload at <http://localhost:8000>. The compose
+file ships sensible dev defaults (settings, secret key, `DATABASE_URL`,
+`BOT_ENGINE=tfidf`), so no `.env` is required to get started.
+
+Common tasks:
+
+```bash
+docker compose run --rm web python manage.py createsuperuser
+docker compose run --rm web pytest --tb=short -q
+docker compose run --rm web python manage.py makemigrations
+docker compose down            # stop (add -v to also drop the database volume)
+```
+
+Notes:
+
+- App code is bind-mounted, so edits on the host reload automatically.
+- The database lives in the `pgdata` named volume and persists across restarts.
+- To use the higher-accuracy embeddings engine, set `BOT_ENGINE: embeddings` on
+  the `web` service in `docker-compose.yml` (downloads ~80 MB on first request,
+  cached in the `hfcache` volume).
+- For production, the included `Dockerfile` runs `config.settings.dev` by
+  default; override `DJANGO_SETTINGS_MODULE=config.settings.prod` and the CMD to
+  Gunicorn — see [docs/deploy.md](docs/deploy.md).
+
+## Local Setup (without Docker)
 
 ### 1. Prerequisites
 

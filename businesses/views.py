@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from .models import Business
@@ -26,8 +27,8 @@ class BusinessCreateView(LoginRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["form_title"] = "Add Business"
-        ctx["submit_label"] = "Create"
+        ctx["form_title"] = _("Add Business")
+        ctx["submit_label"] = _("Create")
         return ctx
 
 
@@ -42,8 +43,8 @@ class BusinessUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["form_title"] = "Edit Business"
-        ctx["submit_label"] = "Save changes"
+        ctx["form_title"] = _("Edit Business")
+        ctx["submit_label"] = _("Save changes")
         return ctx
 
 

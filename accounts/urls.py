@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from .views import DashboardView, RegisterView
+from .views import DashboardView, LandingView, RegisterView
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),

@@ -1,38 +1,42 @@
 {% extends "base.html" %}
 
-{% block title %}Businesses — ChatBot Platform{% endblock %}
+{% block title %}Businesses — Chatify{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1 class="page-title">Your Businesses</h1>
-  <a href="{% url 'business-create' %}" class="btn btn-primary">Add business</a>
-</div>
+<div class="app-container" style="max-width:1000px;">
 
-{% if businesses %}
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Industry</th>
-        <th>Created</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for business in businesses %}
-      <tr>
-        <td><strong>{{ business.name }}</strong></td>
-        <td>{{ business.get_industry_display }}</td>
-        <td>{{ business.created_at|date:"Y-m-d" }}</td>
-        <td>
-          <a href="{% url 'business-update' business.pk %}" class="btn">Edit</a>
-          <a href="{% url 'business-delete' business.pk %}" class="btn btn-danger">Delete</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% else %}
-  <p>No businesses yet. <a href="{% url 'business-create' %}">Create your first one.</a></p>
-{% endif %}
+  {% if messages %}<div role="status">{% for message in messages %}<div class="flash flash--{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+  <div data-anim style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:30px; animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--coral); margin-bottom:10px;">Your account</div>
+      <h1 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:-.02em; color:var(--light-text);">Businesses</h1>
+    </div>
+    <a href="{% url 'business-create' %}" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">+ Add business</a>
+  </div>
+
+  {% if businesses %}
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    {% for business in businesses %}
+    <div data-anim class="lcard" style="display:flex; align-items:center; gap:18px; padding:20px 22px; animation:riseIn .5s cubic-bezier(.2,.7,.2,1) both;">
+      <span style="flex:none; width:46px; height:46px; border-radius:13px; background:rgba(45,212,191,.14); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 21V8l8-5 8 5v13" stroke="#0E9C82" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-6h6v6" stroke="#0E9C82" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+      <div style="flex:1; min-width:0;">
+        <div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:17px; color:var(--light-text);">{{ business.name }}</div>
+        <div style="margin-top:4px; font-size:14px; color:var(--light-dim);">{{ business.get_industry_display }} · <span style="font-family:'JetBrains Mono',monospace; font-size:12px;">{{ business.created_at|date:"Y-m-d" }}</span></div>
+      </div>
+      <a href="{% url 'business-update' business.pk %}" data-cursor class="lbtn-ghost edit-btn">Edit</a>
+      <a href="{% url 'business-delete' business.pk %}" data-cursor class="lbtn-ghost" style="color:var(--coral); border-color:rgba(255,86,48,.3);">Delete</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="lcard" style="padding:50px 24px; text-align:center;">
+      <div style="font-size:40px; margin-bottom:10px;">🏢</div>
+      <h3 style="margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:20px; color:var(--light-text);">No businesses yet</h3>
+      <p style="margin:0 0 18px; color:var(--light-dim);">Add a business to start creating chatbots.</p>
+      <a href="{% url 'business-create' %}" data-cursor data-ripple class="lbtn-coral" style="position:relative; overflow:hidden;">Create your first business</a>
+    </div>
+  {% endif %}
+
+</div>
 {% endblock %}

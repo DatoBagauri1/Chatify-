@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docs — Chatify</title>
+  <link rel="stylesheet" href="{% static 'css/chatify.css' %}">
+</head>
+<body data-chatify-root>
+{% include "marketing/_header.html" %}
+
+<section style="position:relative; min-height:calc(100vh - 60px); padding:80px 6vw 100px;">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div data-reveal style="opacity:0; transform:translateY(20px); transition:opacity .7s ease, transform .7s ease;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:5px; text-transform:uppercase; color:var(--coral); margin-bottom:16px;">Documentation</div>
+      <h1 style="margin:0 0 12px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(32px,5vw,56px); line-height:1.04; letter-spacing:-.03em; color:var(--dark-text);">Up and running in three steps.</h1>
+    </div>
+    <div data-2col style="display:grid; grid-template-columns:220px 1fr; gap:44px; margin-top:44px; align-items:start;">
+      <nav style="position:sticky; top:90px; display:flex; flex-direction:column; gap:4px;">
+        <a href="#step1" data-cursor style="padding:9px 13px; border-radius:8px; text-decoration:none; font-size:14px; color:var(--dark-text); background:var(--dark-surface-2); border-left:2px solid var(--coral);">Getting started</a>
+        <a href="#step2" data-cursor class="docs-link" style="padding:9px 13px; border-radius:8px; text-decoration:none; font-size:14px; color:var(--dark-dim);">Embed the widget</a>
+        <a href="#step3" data-cursor class="docs-link" style="padding:9px 13px; border-radius:8px; text-decoration:none; font-size:14px; color:var(--dark-dim);">Train your bot</a>
+        <a href="#step3" data-cursor class="docs-link" style="padding:9px 13px; border-radius:8px; text-decoration:none; font-size:14px; color:var(--dark-dim);">FAQ generation</a>
+        <a href="{% url 'login' %}" data-cursor class="docs-link" style="padding:9px 13px; border-radius:8px; text-decoration:none; font-size:14px; color:var(--dark-dim);">Conversations</a>
+      </nav>
+      <div data-reveal style="opacity:0; transform:translateY(20px); transition:opacity .7s ease .1s, transform .7s ease .1s; display:flex; flex-direction:column; gap:40px;">
+        <div id="step1">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--coral);">01</span><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:24px; color:var(--dark-text);">Create your bot</h2></div>
+          <p style="margin:0; font-size:16px; line-height:1.7; color:var(--dark-dim); max-width:620px;">Register with your promo code, add your business details, and pick a tone of voice. Chatify generates a working assistant from your information — no code, no training data to prepare.</p>
+        </div>
+        <div id="step2">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--coral);">02</span><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:24px; color:var(--dark-text);">Embed the widget</h2></div>
+          <p style="margin:0 0 16px; font-size:16px; line-height:1.7; color:var(--dark-dim); max-width:620px;">Drop one line into your site's HTML, just before the closing body tag. The chat bubble appears bottom-right on every page.</p>
+          <pre style="margin:0; border:1px solid var(--dark-border); border-radius:12px; padding:18px 20px; overflow-x:auto; background:var(--dark-bg);"><code style="font-family:'JetBrains Mono',monospace; font-size:13.5px; line-height:1.6; color:var(--dark-text);"><span style="color:#857567;">&lt;!-- Chatify widget --&gt;</span>
+<span style="color:#2DD4BF;">&lt;script</span> <span style="color:#FF8A6B;">src</span>=<span style="color:#A89C90;">"https://cdn.chatify.app/widget.js"</span>
+        <span style="color:#FF8A6B;">data-bot</span>=<span style="color:#A89C90;">"bella-vista"</span> <span style="color:#2DD4BF;">defer&gt;&lt;/script&gt;</span></code></pre>
+        </div>
+        <div id="step3">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--coral);">03</span><h2 style="margin:0; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:24px; color:var(--dark-text);">Teach it your FAQs</h2></div>
+          <p style="margin:0; font-size:16px; line-height:1.7; color:var(--dark-dim); max-width:620px;">Add question-and-answer pairs by hand, or let Chatify draft a starter set from your business description. You review every draft before it goes live — nothing is published without your approval.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "marketing/_footer.html" %}
+<script src="{% static 'js/chatify-landing.js' %}"></script>
+</body>
+</html>

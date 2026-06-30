@@ -1,18 +1,19 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Business(models.Model):
     INDUSTRY_CHOICES = [
-        ("retail", "Retail"),
-        ("hospitality", "Hospitality"),
-        ("healthcare", "Healthcare"),
-        ("education", "Education"),
-        ("technology", "Technology"),
-        ("legal", "Legal"),
-        ("finance", "Finance"),
-        ("real_estate", "Real Estate"),
-        ("other", "Other"),
+        ("retail", _("Retail")),
+        ("hospitality", _("Hospitality")),
+        ("healthcare", _("Healthcare")),
+        ("education", _("Education")),
+        ("technology", _("Technology")),
+        ("legal", _("Legal")),
+        ("finance", _("Finance")),
+        ("real_estate", _("Real Estate")),
+        ("other", _("Other")),
     ]
 
     owner = models.ForeignKey(
@@ -20,9 +21,9 @@ class Business(models.Model):
         on_delete=models.CASCADE,
         related_name="businesses",
     )
-    name = models.CharField(max_length=200)
-    industry = models.CharField(max_length=50, choices=INDUSTRY_CHOICES, default="other")
-    description = models.TextField(blank=True)
+    name = models.CharField(_("Name"), max_length=200)
+    industry = models.CharField(_("Industry"), max_length=50, choices=INDUSTRY_CHOICES, default="other")
+    description = models.TextField(_("Description"), blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

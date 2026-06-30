@@ -1,29 +1,45 @@
 from django.db import models
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
 from businesses.models import Business
 
 
 class Bot(models.Model):
     TONE_CHOICES = [
-        ("professional", "Professional"),
-        ("friendly", "Friendly"),
-        ("concise", "Concise"),
+        ("professional", _("Professional")),
+        ("friendly", _("Friendly")),
+        ("concise", _("Concise")),
     ]
 
-    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="bots")
-    name = models.CharField(max_length=200)
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="bots", verbose_name=_("Business"))
+    name = models.CharField(_("Name"), max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
-    is_active = models.BooleanField(default=False)
-    greeting = models.TextField(default="Hello! How can I help you today?")
+    is_active = models.BooleanField(_("Active"), default=False)
+    greeting = models.TextField(_("Greeting"), default="Hello! How can I help you today?")
     fallback_message = models.TextField(
-        default="I'm sorry, I don't have information on that. Please contact us directly."
+        _("Fallback message"),
+        default="I'm sorry, I don't have information on that. Please contact us directly.",
     )
-    tone = models.CharField(max_length=20, choices=TONE_CHOICES, default="professional")
+    tone = models.CharField(_("Tone"), max_length=20, choices=TONE_CHOICES, default="professional")
+    # 3 starter questions drafted alongside the AI FAQ generation; shown as
+    # clickable chips on the public chat page. Empty until generated/approved.
+    suggested_questions = models.JSONField(default=list, blank=True)
+    # Optional contact number appended to the fallback message. Blank = omit.
+    contact_phone = models.CharField(_("Contact phone"), max_length=40, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+    def fallback_with_contact(self):
+        """The fallback message, with a contact line appended when a phone is
+        set. Pure string logic — no engine matching, no external calls."""
+        message = self.fallback_message
+        phone = (self.contact_phone or "").strip()
+        if phone:
+            return f"{message} You can also reach our team directly at {phone}."
+        return message
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -46,8 +62,8 @@ class Bot(models.Model):
 
 class KnowledgeEntry(models.Model):
     bot = models.ForeignKey(Bot, on_delete=models.CASCADE, related_name="knowledge_entries")
-    question = models.CharField(max_length=500)
-    answer = models.TextField()
+    question = models.CharField(_("Question"), max_length=500)
+    answer = models.TextField(_("Answer"))
     embedding = models.JSONField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 

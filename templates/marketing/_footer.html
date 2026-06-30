@@ -1,0 +1,17 @@
+{% load static %}
+<footer style="border-top:1px solid var(--dark-border); padding:46px 6vw; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; background:var(--dark-bg);">
+  <a href="{% url 'landing' %}" data-cursor style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+    <span style="display:flex; align-items:center;">
+      <span style="display:block; width:18px; height:18px; border-radius:50%; background:var(--coral);"></span>
+      <span style="display:block; width:18px; height:18px; border-radius:50%; background:var(--teal); margin-left:-8px; mix-blend-mode:screen;"></span>
+    </span>
+    <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px; color:var(--dark-text);">Chatify</span>
+  </a>
+  <div style="display:flex; align-items:center; gap:26px; flex-wrap:wrap;">
+    <a href="{% url 'product' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:var(--dark-dim);">Product</a>
+    <a href="{% url 'pricing' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:var(--dark-dim);">Pricing</a>
+    <a href="{% url 'docs' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:var(--dark-dim);">Docs</a>
+    <a href="{% url 'login' %}" data-cursor class="lk" style="text-decoration:none; font-size:14px; color:var(--dark-dim);">Log in</a>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--dark-dim);">Tbilisi — Est. 2026</div>
+</footer>
