@@ -4,7 +4,6 @@ psycopg2-binary
 django-environ
 whitenoise
 gunicorn
-sentence-transformers
 scikit-learn
 numpy
 google-genai
